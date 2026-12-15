@@ -47,11 +47,11 @@ VIVRE's dedicated Supabase project is already provisioned in the Primary organiz
 
 1. Initialize the local Supabase CLI configuration if it is not present: `supabase init`.
 2. Link this repository to VIVRE: `supabase link --project-ref cgqpatfmfrrdzmdtafui`.
-3. Check migration alignment: `supabase migration list`. The committed versions are already applied; `supabase db push` should have nothing new to apply.
+3. Check migration alignment: `supabase migration list`. All five committed versions are already applied; `supabase db push` should have nothing new to apply.
 4. Copy `apps/mobile/.env.example` to `apps/mobile/.env`. It already contains the project's URL and publishable key.
-5. Start the app with `pnpm dev:mobile`.
+5. In Supabase Dashboard, open [Edge Function Secrets](https://supabase.com/dashboard/project/cgqpatfmfrrdzmdtafui/functions/secrets) and add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs only `Account > Workers AI > Read`. Optionally set `CLOUDFLARE_MODEL`; it defaults to `@cf/meta/llama-3.3-70b-instruct-fp8-fast`.\n6. Start the app with `pnpm dev:mobile`.
 
-The publishable key is designed for client apps; Row Level Security is the security boundary. Never put a Supabase secret/service-role key or an AI-provider key in an `EXPO_PUBLIC_*` variable.
+The publishable key is designed for client apps; Row Level Security is the security boundary. Cloudflare credentials belong only in Supabase Edge Function Secrets. Never put a Supabase secret/service-role key or an AI-provider key in an `EXPO_PUBLIC_*` variable.
 
 Without `apps/mobile/.env`, the mobile app uses the in-memory preview. Preview messages are not persistent and reset when the app restarts.
 
@@ -89,6 +89,6 @@ Use a native development build to validate microphone, audio, notifications and 
 - Supabase client, authentication, persistence repository and two live RLS migrations: committed and deployed to the dedicated Primary project.
 - Database structure, seeded cast, row-level policies, message trigger and RPC privileges: verified through Supabase.
 - Local mobile `.env` setup, two-account isolation, Expo builds and on-device end-to-end tests: pending.
-- Authenticated character-reply Edge Function, idempotent turn ledger and mobile invocation: deployed. Live generation awaits the `OPENAI_API_KEY` Edge Function secret and first end-to-end test.\n- Long-term memory writing/retrieval, event engine, language feedback and voice: not yet connected.
+- Authenticated character-reply Edge Function, idempotent turn ledger and mobile invocation: deployed and configured for Cloudflare Workers AI. Live generation awaits the Cloudflare secrets and first end-to-end test.\n- Long-term memory writing/retrieval, event engine, language feedback and voice: not yet connected.
 
 A committed UI or migration is not considered production-verified until it has been installed, deployed to the intended project and tested end-to-end on iOS and Android.
