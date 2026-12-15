@@ -371,7 +371,9 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
           cleanText,
         );
         dispatch({ type: "send", conversationId, message });
-        await requestCharacterReply(conversationId, message.id);
+        // Persist first, then let generation continue independently so the
+        // composer clears immediately while the chat shows its reply state.
+        void requestCharacterReply(conversationId, message.id);
         return;
       }
 
