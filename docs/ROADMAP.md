@@ -44,13 +44,13 @@ This roadmap is ordered by system dependencies and product value, not by a promi
 - [x] Add private conversation Broadcast authorization policy.
 - [x] Choose Primary and provision the dedicated VIVRE Supabase project.
 - [ ] Initialize and link the Supabase CLI configuration.
-- [x] Apply both versioned migrations to the dedicated project.
+- [x] Apply all five versioned database migrations to the dedicated project.
 - [x] Verify structural RLS policies, RPC privileges, message trigger and migration history.
 - [ ] Verify cross-user isolation with two test accounts.
 - [ ] Verify Auth session persistence on iOS and Android.
 - [ ] Add audit and operational logging.
 
-**Live backend status (15 Dec 2026):** Dedicated project `cgqpatfmfrrdzmdtafui` is `ACTIVE_HEALTHY` in Frankfurt (`eu-central-1`) under Primary. Both migrations are applied and their filenames match the remote migration history. Seven public tables have RLS enabled; five character definitions are seeded; private conversation Broadcast authorization and the message trigger are active. The privileged world initializer is stored in `app_private` behind an authenticated, invoker-mode public RPC. Structural checks confirm `anon` cannot execute it. Two-account isolation and real-device end-to-end tests are still pending. The mobile environment template contains the project URL and publishable key; copy it to `apps/mobile/.env` to connect a local build.
+**Live backend status (15 Dec 2026):** Dedicated project `cgqpatfmfrrdzmdtafui` is `ACTIVE_HEALTHY` in Frankfurt (`eu-central-1`) under Primary. All five migrations are applied and their filenames match the remote migration history. Seven public tables have RLS enabled; five character definitions are seeded; private conversation Broadcast authorization and the message trigger are active. The internal character-turn ledger also has RLS enabled with no direct client access. The privileged world initializer is stored in `app_private` behind an authenticated, invoker-mode public RPC. Structural checks confirm `anon` cannot execute it. Two-account isolation and real-device end-to-end tests are still pending. The mobile environment template contains the project URL and publishable key; copy it to `apps/mobile/.env` to connect a local build.
 
 ## 3. Social foundation
 
@@ -67,13 +67,13 @@ This roadmap is ordered by system dependencies and product value, not by a promi
 - [ ] Verify realtime delivery and reconnect recovery.
 - [ ] Add robust read receipts and unread state.
 - [ ] Add message pagination and attachment handling.
-- [ ] Add character dialogue adapter and response worker.
+- [x] Build and deploy the authenticated character-reply Edge Function.\n- [x] Add an idempotent character-turn ledger, bounded retries and per-user rate limiting.\n- [x] Invoke character replies after message persistence and add a retry state in the chat UI.\n- [ ] Set the server-side `OPENAI_API_KEY` secret and run the first live dialogue test.\n- [ ] Verify generated replies, duplicate suppression and Realtime delivery end to end.
 
 ## 4. Relationships, memory and world
 
 **Goal:** Give conversations continuity and consequence.
 
-- [ ] Character definitions and schedules.
+- [ ] Complete the character bible, definitions and schedules.
 - [ ] User-character relationship state.
 - [ ] Character-character relationship state.
 - [ ] Structured memory model.
@@ -129,7 +129,7 @@ This roadmap is ordered by system dependencies and product value, not by a promi
 - [ ] Offline cache and draft recovery.
 - [ ] Account and privacy controls.
 - [ ] Subscription entitlements.
-- [ ] Usage budgets and cost reporting.
+- [ ] Usage budgets and cost reporting for model requests.
 - [ ] Error monitoring and analytics.
 - [ ] Accessibility and localization checks.
 - [ ] App Store and Google Play release preparation.
