@@ -36,11 +36,14 @@ export type Conversation = {
   messages: Message[];
 };
 
+type ReplyJob = { messageId: string; status: "pending" | "failed" };
+
 type State = {
   conversations: Conversation[];
   isLoading: boolean;
   isRemote: boolean;
   error: string | null;
+  replyJobs: Record<string, ReplyJob>;
 };
 
 type Action =
@@ -48,6 +51,9 @@ type Action =
   | { type: "remote_loading" }
   | { type: "loaded"; conversations: Conversation[] }
   | { type: "failed"; error: string }
+  | { type: "reply_pending"; conversationId: string; messageId: string }
+  | { type: "reply_failed"; conversationId: string; messageId: string }
+  | { type: "reply_done"; conversationId: string; messageId: string }
   | { type: "send"; conversationId: string; message: Message }
   | { type: "receive"; conversationId: string; message: Message }
   | { type: "read"; conversationId: string };
@@ -117,6 +123,7 @@ const initialState: State = {
   isLoading: false,
   isRemote: false,
   error: null,
+  replyJobs: {},
 };
 
 function sortByLatest(conversations: Conversation[]) {
@@ -137,6 +144,7 @@ function reducer(state: State, action: Action): State {
         isLoading: true,
         isRemote: true,
         error: null,
+        replyJobs: {},
       };
     case "loaded":
       return {
@@ -144,6 +152,7 @@ function reducer(state: State, action: Action): State {
         isLoading: false,
         isRemote: true,
         error: null,
+        replyJobs: {},
       };
     case "failed":
       return {
@@ -151,7 +160,31 @@ function reducer(state: State, action: Action): State {
         isLoading: false,
         isRemote: true,
         error: action.error,
+        replyJobs: {},
       };
+    case "reply_pending":
+      return {
+        ...state,
+        replyJobs: {
+          ...state.replyJobs,
+          [action.conversationId]: { messageId: action.messageId, status: "pending" },
+        },
+      };
+    case "reply_failed":
+      return {
+        ...state,
+        replyJobs: {
+          ...state.replyJobs,
+          [action.conversationId]: { messageId: action.messageId, status: "failed" },
+        },
+      };
+    case "reply_done": {
+      const current = state.replyJobs[action.conversationId];
+      if (!current || current.messageId !== action.messageId) return state;
+      const replyJobs = { ...state.replyJobs };
+      delete replyJobs[action.conversationId];
+      return { ...state, replyJobs };
+    }
     case "send":
     case "receive": {
       const conversations = state.conversations.map((conversation) => {
@@ -191,6 +224,8 @@ type ConversationContextValue = {
   error: string | null;
   refresh: () => Promise<void>;
   sendMessage: (conversationId: string, text: string) => Promise<void>;
+  replyJobs: Record<string, ReplyJob>;
+  retryCharacterReply: (conversationId: string) => Promise<void>;
   markRead: (conversationId: string) => void;
 };
 
@@ -255,6 +290,68 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
     );
   }, [state.isRemote, session?.user.id, conversationIds]);
 
+  const requestCharacterReply = useCallback(
+    async (conversationId: string, messageId: string) => {
+      const client = getSupabaseClient();
+      if (!state.isRemote || !client) return;
+
+      dispatch({ type: "reply_pending", conversationId, messageId });
+      try {
+        const { data, error } = await client.functions.invoke("character-reply", {
+          body: { conversation_id: conversationId, message_id: messageId },
+        });
+        if (error) throw error;
+
+        const result = data as {
+          status?: string;
+          replies?: Array<{
+            id?: string;
+            sender_type?: string;
+            sender_name?: string;
+            body?: string;
+            created_at?: string;
+          }>;
+        } | null;
+
+        if (result?.status === "completed" && Array.isArray(result.replies)) {
+          for (const reply of result.replies) {
+            if (
+              typeof reply.id !== "string" ||
+              reply.sender_type !== "character" ||
+              typeof reply.sender_name !== "string" ||
+              typeof reply.body !== "string" ||
+              typeof reply.created_at !== "string"
+            ) continue;
+
+            dispatch({
+              type: "receive",
+              conversationId,
+              message: {
+                id: reply.id,
+                senderId: reply.sender_name.toLowerCase(),
+                senderName: reply.sender_name,
+                senderType: "character",
+                text: reply.body,
+                createdAt: reply.created_at,
+              },
+            });
+          }
+        }
+
+        // A concurrent request may already own this turn. Its successful
+        // response will arrive through the private Realtime subscription.
+        dispatch({ type: "reply_done", conversationId, messageId });
+      } catch (error) {
+        console.warn(
+          "VIVRE character reply failed:",
+          error instanceof Error ? error.message : "unknown_error",
+        );
+        dispatch({ type: "reply_failed", conversationId, messageId });
+      }
+    },
+    [state.isRemote],
+  );
+
   const sendMessage = useCallback(
     async (conversationId: string, text: string) => {
       const cleanText = text.trim();
@@ -274,6 +371,7 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
           cleanText,
         );
         dispatch({ type: "send", conversationId, message });
+        await requestCharacterReply(conversationId, message.id);
         return;
       }
 
@@ -290,7 +388,16 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
         },
       });
     },
-    [session?.user.id, state.isRemote],
+    [session?.user.id, state.isRemote, requestCharacterReply],
+  );
+
+  const retryCharacterReply = useCallback(
+    async (conversationId: string) => {
+      const job = state.replyJobs[conversationId];
+      if (!job || job.status !== "failed") return;
+      await requestCharacterReply(conversationId, job.messageId);
+    },
+    [state.replyJobs, requestCharacterReply],
   );
 
   const markRead = useCallback((conversationId: string) => {
@@ -305,9 +412,11 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
       error: state.error,
       refresh,
       sendMessage,
+      replyJobs: state.replyJobs,
+      retryCharacterReply,
       markRead,
     }),
-    [state, refresh, sendMessage, markRead],
+    [state, refresh, sendMessage, retryCharacterReply, markRead],
   );
 
   return (
