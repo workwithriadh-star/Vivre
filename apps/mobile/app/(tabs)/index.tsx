@@ -1,99 +1,256 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useMemo, useState } from "react";
 import { Link } from "expo-router";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { ScreenShell } from "../../components/ScreenShell";
+import {
+  getConversationPreview,
+  getConversationTime,
+  useConversations,
+} from "../../features/conversations/ConversationProvider";
 import { colors, radius, spacing } from "../../theme/tokens";
 
-const conversations = [
-  { initials: "C", name: "Camille", message: "Tu viens vendredi, hein ?", time: "10:42", tint: colors.peach, unread: true },
-  { initials: "T", name: "Thomas", message: "🎙 0:34 · Écoute ça...", time: "09:18", tint: colors.lime, unread: true },
-  { initials: "S", name: "Sarah", message: "Je suis pas du tout d'accord 😂", time: "Hier", tint: colors.lavender, unread: false },
-  { initials: "L", name: "Les colocs", message: "Camille : J'ai une idée pour vendredi...", time: "Hier", tint: colors.forestSoft, unread: false },
-];
-
 export default function InboxScreen() {
+  const { conversations } = useConversations();
+  const [search, setSearch] = useState("");
+
+  const filteredConversations = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase("fr");
+    if (!query) return conversations;
+    return conversations.filter((conversation) =>
+      (conversation.title + " " + conversation.subtitle + " " + getConversationPreview(conversation))
+        .toLocaleLowerCase("fr")
+        .includes(query),
+    );
+  }, [conversations, search]);
+
+  const unreadCount = conversations.reduce(
+    (total, conversation) => total + conversation.unreadCount,
+    0,
+  );
+
   return (
-    <ScreenShell eyebrow="Lundi · Lyon" title="Inbox" subtitle="Your people, your conversations.">
-      <View style={styles.worldCard}>
-        <View style={styles.worldCardTop}>
-          <Text style={styles.cardEyebrow}>A LITTLE SOMETHING IS HAPPENING</Text>
-          <Text style={styles.sparkle}>✳</Text>
-        </View>
-        <Text style={styles.worldTitle}>Friday dinner plans</Text>
-        <Text style={styles.worldBody}>
-          Camille is trying to get everyone together. The group has opinions.
-        </Text>
-        <Link href="/plans" asChild>
-          <Pressable style={styles.cardLink}>
-            <Text style={styles.cardLinkText}>See what’s happening</Text>
+    <ScreenShell
+      eyebrow="MARDI · LYON"
+      title="Messages"
+      subtitle="Your people, your conversations."
+    >
+      <Link href="/plans" asChild>
+        <Pressable style={({ pressed }) => [styles.worldCard, pressed && styles.pressed]}>
+          <View style={styles.worldCardTop}>
+            <Text style={styles.cardEyebrow}>LA VIE DU QUARTIER</Text>
+            <Text style={styles.sparkle}>✳</Text>
+          </View>
+          <Text style={styles.worldTitle}>Vendredi se prépare...</Text>
+          <Text style={styles.worldBody}>
+            Camille veut réunir tout le monde. Évidemment, chacun a son avis.
+          </Text>
+          <View style={styles.cardLink}>
+            <Text style={styles.cardLinkText}>Voir ce qui se passe</Text>
             <Text style={styles.cardArrow}>↗</Text>
-          </Pressable>
-        </Link>
-      </View>
+          </View>
+        </Pressable>
+      </Link>
 
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Messages</Text>
-        <Text style={styles.sectionMeta}>4 conversations</Text>
+        <Text style={styles.sectionTitle}>Vos conversations</Text>
+        <Text style={styles.sectionMeta}>
+          {unreadCount > 0 ? unreadCount + " non lus" : "Tout est à jour"}
+        </Text>
+      </View>
+
+      <View style={styles.searchBox}>
+        <Text style={styles.searchGlyph}>⌕</Text>
+        <TextInput
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Rechercher une conversation"
+          placeholderTextColor={colors.muted}
+          clearButtonMode="while-editing"
+          returnKeyType="search"
+          style={styles.searchInput}
+          accessibilityLabel="Rechercher une conversation"
+        />
       </View>
 
       <View style={styles.list}>
-        {conversations.map((item) => (
-          <Pressable
-            key={item.name}
-            accessibilityRole="button"
-            accessibilityLabel={"Open " + item.name + " conversation"}
-            style={({ pressed }) => [styles.conversation, pressed && styles.pressed]}
+        {filteredConversations.map((conversation, index) => (
+          <Link
+            key={conversation.id}
+            href={{ pathname: "/conversation/[id]", params: { id: conversation.id } }}
+            asChild
           >
-            <View style={[styles.avatar, { backgroundColor: item.tint }]}>
-              <Text style={styles.avatarText}>{item.initials}</Text>
-            </View>
-            <View style={styles.conversationBody}>
-              <View style={styles.nameRow}>
-                <Text style={styles.name}>{item.name}</Text>
-                <Text style={styles.time}>{item.time}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={"Ouvrir la conversation " + conversation.title}
+              style={({ pressed }) => [
+                styles.conversation,
+                index === filteredConversations.length - 1 && styles.lastConversation,
+                pressed && styles.pressedRow,
+              ]}
+            >
+              <View style={[styles.avatar, { backgroundColor: conversation.avatarColor }]}>
+                <Text style={styles.avatarText}>{conversation.initials}</Text>
+                {conversation.kind === "direct" ? <View style={styles.avatarOnline} /> : null}
               </View>
-              <View style={styles.previewRow}>
-                <Text numberOfLines={1} style={[styles.preview, item.unread && styles.previewUnread]}>
-                  {item.message}
-                </Text>
-                {item.unread ? <View style={styles.unreadDot} /> : null}
+              <View style={styles.conversationBody}>
+                <View style={styles.nameRow}>
+                  <Text style={styles.name}>{conversation.title}</Text>
+                  <Text style={styles.time}>{getConversationTime(conversation)}</Text>
+                </View>
+                <View style={styles.previewRow}>
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.preview,
+                      conversation.unreadCount > 0 && styles.previewUnread,
+                    ]}
+                  >
+                    {getConversationPreview(conversation)}
+                  </Text>
+                  {conversation.unreadCount > 0 ? (
+                    <View style={styles.unreadBadge}>
+                      <Text style={styles.unreadCount}>{conversation.unreadCount}</Text>
+                    </View>
+                  ) : null}
+                </View>
               </View>
-            </View>
-          </Pressable>
+            </Pressable>
+          </Link>
         ))}
+        {filteredConversations.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyTitle}>Aucune conversation</Text>
+            <Text style={styles.emptyText}>Essayez un autre nom ou un autre mot.</Text>
+          </View>
+        ) : null}
       </View>
 
-      <Text style={styles.note}>
-        A visual foundation with sample content. Live conversations and character memory will be connected in the social-system implementation.
+      <Text style={styles.footerNote}>
+        Les conversations de cette version sont des données de démonstration.
       </Text>
     </ScreenShell>
   );
 }
 
 const styles = StyleSheet.create({
-  worldCard: { backgroundColor: colors.forest, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
-  worldCardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  cardEyebrow: { color: "#DDE9B6", fontSize: 10, fontWeight: "700", letterSpacing: 1.1 },
-  sparkle: { color: "#DDE9B6", fontSize: 22 },
+  worldCard: {
+    backgroundColor: colors.forest,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    gap: spacing.sm,
+  },
+  pressed: { opacity: 0.9 },
+  worldCardTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  cardEyebrow: {
+    color: colors.lime,
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 1.2,
+  },
+  sparkle: { color: colors.lime, fontSize: 22 },
   worldTitle: { color: "#FFFFFF", fontSize: 22, fontWeight: "700" },
-  worldBody: { color: "#E3EDE6", fontSize: 14, lineHeight: 21, maxWidth: 290 },
-  cardLink: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 10, marginTop: spacing.sm, backgroundColor: "#FFFFFF", borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 10 },
+  worldBody: { color: "#E3EDE6", fontSize: 13, lineHeight: 20, maxWidth: 300 },
+  cardLink: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginTop: spacing.sm,
+    backgroundColor: "#FFFFFF",
+    borderRadius: radius.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
   cardLinkText: { color: colors.forest, fontWeight: "700", fontSize: 12 },
   cardArrow: { color: colors.forest, fontWeight: "700" },
-  sectionHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
-  sectionTitle: { color: colors.ink, fontSize: 19, fontWeight: "700" },
-  sectionMeta: { color: colors.muted, fontSize: 12 },
-  list: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: spacing.md },
-  conversation: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: 15, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
-  pressed: { opacity: 0.7 },
-  avatar: { width: 50, height: 50, borderRadius: 25, alignItems: "center", justifyContent: "center" },
-  avatarText: { color: colors.ink, fontSize: 17, fontWeight: "700" },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+  },
+  sectionTitle: { color: colors.ink, fontSize: 18, fontWeight: "700" },
+  sectionMeta: { color: colors.muted, fontSize: 11 },
+  searchBox: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 13,
+    borderRadius: 14,
+    backgroundColor: "#ECEBE5",
+  },
+  searchGlyph: { color: colors.secondary, fontSize: 22, lineHeight: 25 },
+  searchInput: { flex: 1, color: colors.ink, fontSize: 13, paddingVertical: 9 },
+  list: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.md,
+  },
+  conversation: {
+    minHeight: 76,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingVertical: 13,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
+  },
+  lastConversation: { borderBottomWidth: 0 },
+  pressedRow: { opacity: 0.65 },
+  avatar: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+  },
+  avatarText: { color: colors.ink, fontSize: 16, fontWeight: "800" },
+  avatarOnline: {
+    position: "absolute",
+    width: 10,
+    height: 10,
+    right: 0,
+    bottom: 0,
+    borderRadius: 5,
+    backgroundColor: "#6B9A70",
+    borderWidth: 2,
+    borderColor: colors.surface,
+  },
   conversationBody: { flex: 1, gap: 6 },
-  nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  name: { color: colors.ink, fontWeight: "700", fontSize: 15 },
-  time: { color: colors.muted, fontSize: 11 },
+  nameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  name: { color: colors.ink, fontWeight: "700", fontSize: 14 },
+  time: { color: colors.muted, fontSize: 10 },
   previewRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  preview: { color: colors.secondary, fontSize: 13, flex: 1 },
+  preview: { color: colors.secondary, fontSize: 12, flex: 1 },
   previewUnread: { color: colors.ink, fontWeight: "600" },
-  unreadDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.forest },
-  note: { color: colors.muted, fontSize: 11, lineHeight: 17, paddingHorizontal: 3 },
+  unreadBadge: {
+    minWidth: 19,
+    height: 19,
+    paddingHorizontal: 5,
+    borderRadius: 10,
+    backgroundColor: colors.forest,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  unreadCount: { color: "#FFFFFF", fontSize: 10, fontWeight: "700" },
+  emptyState: { alignItems: "center", padding: 28, gap: 6 },
+  emptyTitle: { color: colors.ink, fontWeight: "700", fontSize: 14 },
+  emptyText: { color: colors.secondary, fontSize: 12 },
+  footerNote: { color: colors.muted, fontSize: 10, textAlign: "center" },
 });
