@@ -42,14 +42,15 @@ This roadmap is ordered by system dependencies and product value, not by a promi
 - [x] Add idempotent per-user world initialization function.
 - [x] Add initial character definitions and conversation seeding.
 - [x] Add private conversation Broadcast authorization policy.
-- [ ] Choose the Supabase organization and provision a dedicated VIVRE project.
+- [x] Choose Primary and provision the dedicated VIVRE Supabase project.
 - [ ] Initialize and link the Supabase CLI configuration.
-- [ ] Apply the migration to the dedicated project.
-- [ ] Verify RLS and cross-user isolation with two test accounts.
+- [x] Apply both versioned migrations to the dedicated project.
+- [x] Verify structural RLS policies, RPC privileges, message trigger and migration history.
+- [ ] Verify cross-user isolation with two test accounts.
 - [ ] Verify Auth session persistence on iOS and Android.
 - [ ] Add audit and operational logging.
 
-**Important status:** The migration and client integration are committed, but no VIVRE Supabase project exists yet. No migration has been applied to a live database. Until the project is configured, the mobile app intentionally uses an in-memory preview.
+**Live backend status (15 Dec 2026):** Dedicated project `cgqpatfmfrrdzmdtafui` is `ACTIVE_HEALTHY` in Frankfurt (`eu-central-1`) under Primary. Both migrations are applied and their filenames match the remote migration history. Seven public tables have RLS enabled; five character definitions are seeded; private conversation Broadcast authorization and the message trigger are active. The privileged world initializer is stored in `app_private` behind an authenticated, invoker-mode public RPC. Structural checks confirm `anon` cannot execute it. Two-account isolation and real-device end-to-end tests are still pending. The mobile environment template contains the project URL and publishable key; copy it to `apps/mobile/.env` to connect a local build.
 
 ## 3. Social foundation
 
@@ -61,7 +62,7 @@ This roadmap is ordered by system dependencies and product value, not by a promi
 - [x] Supabase conversation repository.
 - [x] Durable message insert path in the mobile repository.
 - [x] Private Realtime subscription path.
-- [ ] Connect the app to the dedicated VIVRE Supabase project.
+- [ ] Connect a local app build using `apps/mobile/.env` and verify it against the dedicated project.
 - [ ] Verify message persistence across app restarts.
 - [ ] Verify realtime delivery and reconnect recovery.
 - [ ] Add robust read receipts and unread state.
