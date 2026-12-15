@@ -75,6 +75,8 @@ export default function ConversationScreen() {
     isLoading,
     error: conversationError,
     refresh,
+    replyJobs,
+    retryCharacterReply,
   } = useConversations();
   const conversation = conversations.find((item) => item.id === id);
   const [draft, setDraft] = useState("");
@@ -120,6 +122,7 @@ export default function ConversationScreen() {
     conversation.kind === "group"
       ? "Groupe · " + conversation.subtitle
       : conversation.subtitle;
+  const replyJob = replyJobs[conversation.id];
 
   async function handleSend() {
     const cleanDraft = draft.trim();
@@ -199,6 +202,21 @@ export default function ConversationScreen() {
 
         <View style={styles.composerArea}>
           {sendError ? <Text style={styles.sendError}>{sendError}</Text> : null}
+          {replyJob?.status === "failed" ? (
+            <View style={styles.replyErrorRow}>
+              <Text style={styles.replyErrorText}>
+                Ton message est envoyé, mais le personnage n’a pas pu répondre.
+              </Text>
+              <Pressable
+                onPress={() => void retryCharacterReply(conversation.id)}
+                accessibilityRole="button"
+                accessibilityLabel="Réessayer la réponse du personnage"
+                style={styles.retryReplyButton}
+              >
+                <Text style={styles.retryReplyText}>Réessayer</Text>
+              </Pressable>
+            </View>
+          ) : null}
           <View style={styles.composer}>
             <TextInput
               value={draft}
@@ -233,7 +251,11 @@ export default function ConversationScreen() {
             </Pressable>
           </View>
           <Text style={styles.composerCaption}>
-            {sending ? "Envoi en cours..." : "Écris naturellement. On est entre amis."}
+            {sending
+            ? "Envoi en cours..."
+            : replyJob?.status === "pending"
+              ? "Ils sont en train de répondre..."
+              : "Écris naturellement. On est entre amis."}
           </Text>
         </View>
       </KeyboardAvoidingView>
@@ -291,6 +313,10 @@ const styles = StyleSheet.create({
   sendPressed: { opacity: 0.75 },
   sendGlyph: { color: "#FFFFFF", fontWeight: "800", fontSize: 22, lineHeight: 25 },
   composerCaption: { textAlign: "center", color: colors.muted, fontSize: 10, marginTop: 7 },
+  replyErrorRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 },
+  replyErrorText: { flex: 1, color: colors.danger, fontSize: 11, lineHeight: 16 },
+  retryReplyButton: { paddingHorizontal: 11, paddingVertical: 7, borderRadius: 14, backgroundColor: "#E5EEE8" },
+  retryReplyText: { color: colors.forest, fontSize: 11, fontWeight: "700" },
   sendError: { color: colors.danger, fontSize: 11, lineHeight: 16, marginBottom: 7 },
   missingState: { flex: 1, alignItems: "center", justifyContent: "center", gap: 15, padding: spacing.xl },
   missingTitle: { color: colors.ink, fontWeight: "700", fontSize: 18, textAlign: "center" },
