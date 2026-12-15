@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "VIVRE",
+    "slug": "vivre",
+    "scheme": "vivre",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "experiments": {
+      "typedRoutes": true
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.vivre.mobile"
+    },
+    "android": {
+      "package": "app.vivre.mobile",
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
