@@ -78,7 +78,7 @@ Use a native development build to validate microphone, audio, notifications and 
 
 - [Product direction](docs/PRODUCT.md)
 - [System architecture](docs/ARCHITECTURE.md)
-- [Architecture decisions](docs/DECISIONS.md)
+- [Architecture decisions](docs/DECISIONS.md)\n- [Character dialogue engine](docs/CHARACTER-ENGINE.md)
 - [Development roadmap](docs/ROADMAP.md)
 
 ## Current implementation status
@@ -89,6 +89,6 @@ Use a native development build to validate microphone, audio, notifications and 
 - Supabase client, authentication, persistence repository and two live RLS migrations: committed and deployed to the dedicated Primary project.
 - Database structure, seeded cast, row-level policies, message trigger and RPC privileges: verified through Supabase.
 - Local mobile `.env` setup, two-account isolation, Expo builds and on-device end-to-end tests: pending.
-- Character AI responses, memory orchestration, event engine and voice: not yet connected.
+- Authenticated character-reply Edge Function, idempotent turn ledger and mobile invocation: deployed. Live generation awaits the `OPENAI_API_KEY` Edge Function secret and first end-to-end test.\n- Long-term memory writing/retrieval, event engine, language feedback and voice: not yet connected.
 
 A committed UI or migration is not considered production-verified until it has been installed, deployed to the intended project and tested end-to-end on iOS and Android.
