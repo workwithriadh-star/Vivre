@@ -67,7 +67,11 @@ This roadmap is ordered by system dependencies and product value, not by a promi
 - [ ] Verify realtime delivery and reconnect recovery.
 - [ ] Add robust read receipts and unread state.
 - [ ] Add message pagination and attachment handling.
-- [x] Build and deploy the authenticated character-reply Edge Function.\n- [x] Add an idempotent character-turn ledger, bounded retries and per-user rate limiting.\n- [x] Invoke character replies after message persistence and add a retry state in the chat UI.\n- [ ] Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in Supabase Edge Function Secrets and run the first live dialogue test.\n- [ ] Verify generated replies, duplicate suppression and Realtime delivery end to end.
+- [x] Build and deploy the authenticated character-reply Edge Function.
+- [x] Add an idempotent character-turn ledger, bounded retries and per-user rate limiting.
+- [x] Invoke character replies after message persistence and add a retry state in the chat UI.
+- [ ] Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in Supabase Edge Function Secrets and run the first live dialogue test.
+- [ ] Verify generated replies, duplicate suppression and Realtime delivery end to end.
 
 ## 4. Relationships, memory and world
 
