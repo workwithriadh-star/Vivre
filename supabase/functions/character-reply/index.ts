@@ -54,29 +54,6 @@ function getPublishableKey(): string | null {
   );
 }
 
-function extractOutputText(response: Record<string, unknown>): string {
-  if (typeof response.output_text === "string") return response.output_text;
-
-  const output = Array.isArray(response.output) ? response.output : [];
-  const chunks: string[] = [];
-
-  for (const item of output) {
-    if (!item || typeof item !== "object") continue;
-    const message = item as Record<string, unknown>;
-    if (message.type !== "message" || !Array.isArray(message.content)) continue;
-
-    for (const part of message.content) {
-      if (!part || typeof part !== "object") continue;
-      const content = part as Record<string, unknown>;
-      if (content.type === "output_text" && typeof content.text === "string") {
-        chunks.push(content.text);
-      }
-    }
-  }
-
-  return chunks.join("\n").trim();
-}
-
 async function markFailed(
   supabase: ReturnType<typeof createClient>,
   sourceMessageId: string,
