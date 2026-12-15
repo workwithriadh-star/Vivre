@@ -43,17 +43,17 @@ pnpm install
 
 ### Configure Supabase
 
-The VIVRE Supabase project is provisioned separately. Once the dedicated project exists:
+VIVRE's dedicated Supabase project is already provisioned in the Primary organization (Frankfurt, project ref `cgqpatfmfrrdzmdtafui`). Both repository migrations have been applied and their version numbers match the remote migration history.
 
 1. Initialize the local Supabase CLI configuration if it is not present: `supabase init`.
-2. Link the repository to the dedicated VIVRE project: `supabase link --project-ref <project-ref>`.
-3. Apply the versioned migrations: `supabase db push`.
-4. Copy `apps/mobile/.env.example` to `apps/mobile/.env`.
-5. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+2. Link this repository to VIVRE: `supabase link --project-ref cgqpatfmfrrdzmdtafui`.
+3. Check migration alignment: `supabase migration list`. The committed versions are already applied; `supabase db push` should have nothing new to apply.
+4. Copy `apps/mobile/.env.example` to `apps/mobile/.env`. It already contains the project's URL and publishable key.
+5. Start the app with `pnpm dev:mobile`.
 
-Never put a Supabase service-role key, secret key or permanent AI-provider key in an `EXPO_PUBLIC_*` variable.
+The publishable key is designed for client apps; Row Level Security is the security boundary. Never put a Supabase secret/service-role key or an AI-provider key in an `EXPO_PUBLIC_*` variable.
 
-Until a VIVRE Supabase project is configured, the mobile app uses a clearly labelled in-memory preview. Preview messages are not persistent and reset when the app restarts.
+Without `apps/mobile/.env`, the mobile app uses the in-memory preview. Preview messages are not persistent and reset when the app restarts.
 
 ### Run the mobile application
 
@@ -86,8 +86,9 @@ Use a native development build to validate microphone, audio, notifications and 
 - Product and architecture documentation: committed.
 - Native Expo navigation and visual shell: committed.
 - Inbox, individual conversation and group conversation preview: committed.
-- Supabase client, authentication, persistence repository and initial RLS migration: prepared in the current implementation slice.
-- Dedicated Supabase project and live migration execution: pending project selection.
+- Supabase client, authentication, persistence repository and two live RLS migrations: committed and deployed to the dedicated Primary project.
+- Database structure, seeded cast, row-level policies, message trigger and RPC privileges: verified through Supabase.
+- Local mobile `.env` setup, two-account isolation, Expo builds and on-device end-to-end tests: pending.
 - Character AI responses, memory orchestration, event engine and voice: not yet connected.
 
 A committed UI or migration is not considered production-verified until it has been installed, deployed to the intended project and tested end-to-end on iOS and Android.
