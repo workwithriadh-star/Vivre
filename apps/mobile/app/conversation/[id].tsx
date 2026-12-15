@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -67,9 +68,18 @@ function MessageBubble({ message, group }: { message: Message; group: boolean })
 export default function ConversationScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { conversations, sendMessage, markRead } = useConversations();
+  const {
+    conversations,
+    sendMessage,
+    markRead,
+    isLoading,
+    error: conversationError,
+    refresh,
+  } = useConversations();
   const conversation = conversations.find((item) => item.id === id);
   const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const scrollRef = useRef<ScrollView>(null);
 
   useEffect(() => {
@@ -81,10 +91,26 @@ export default function ConversationScreen() {
       <SafeAreaView style={styles.safeArea}>
         <Stack.Screen options={{ headerShown: false }} />
         <View style={styles.missingState}>
-          <Text style={styles.missingTitle}>Conversation introuvable</Text>
-          <Pressable onPress={() => router.back()} style={styles.backButton}>
-            <Text style={styles.backButtonText}>Retour</Text>
-          </Pressable>
+          {isLoading ? (
+            <ActivityIndicator color={colors.forest} />
+          ) : (
+            <>
+              <Text style={styles.missingTitle}>
+                {conversationError ? "Impossible de charger la conversation" : "Conversation introuvable"}
+              </Text>
+              {conversationError ? (
+                <Text style={styles.missingText}>{conversationError}</Text>
+              ) : null}
+              <Pressable
+                onPress={() => (conversationError ? void refresh() : router.back())}
+                style={styles.backButton}
+              >
+                <Text style={styles.backButtonText}>
+                  {conversationError ? "Réessayer" : "Retour"}
+                </Text>
+              </Pressable>
+            </>
+          )}
         </View>
       </SafeAreaView>
     );
@@ -95,12 +121,25 @@ export default function ConversationScreen() {
       ? "Groupe · " + conversation.subtitle
       : conversation.subtitle;
 
-  function handleSend() {
+  async function handleSend() {
     const cleanDraft = draft.trim();
-    if (!cleanDraft) return;
-    sendMessage(conversation.id, cleanDraft);
-    setDraft("");
-    requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
+    if (!cleanDraft || sending) return;
+
+    setSending(true);
+    setSendError(null);
+    try {
+      await sendMessage(conversation.id, cleanDraft);
+      setDraft("");
+      requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
+    } catch (error) {
+      setSendError(
+        error instanceof Error
+          ? error.message
+          : "Le message n’a pas pu être envoyé. Réessaie.",
+      );
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -159,6 +198,7 @@ export default function ConversationScreen() {
         </ScrollView>
 
         <View style={styles.composerArea}>
+          {sendError ? <Text style={styles.sendError}>{sendError}</Text> : null}
           <View style={styles.composer}>
             <TextInput
               value={draft}
@@ -172,22 +212,29 @@ export default function ConversationScreen() {
               returnKeyType="default"
               style={styles.input}
               accessibilityLabel="Écrire un message"
+              editable={!sending}
             />
             <Pressable
-              onPress={handleSend}
-              disabled={!draft.trim()}
+              onPress={() => void handleSend()}
+              disabled={!draft.trim() || sending}
               accessibilityRole="button"
               accessibilityLabel="Envoyer le message"
               style={({ pressed }) => [
                 styles.sendButton,
-                !draft.trim() && styles.sendDisabled,
-                pressed && draft.trim() && styles.sendPressed,
+                (!draft.trim() || sending) && styles.sendDisabled,
+                pressed && draft.trim() && !sending && styles.sendPressed,
               ]}
             >
-              <Text style={styles.sendGlyph}>↑</Text>
+              {sending ? (
+                <ActivityIndicator color="#FFFFFF" size="small" />
+              ) : (
+                <Text style={styles.sendGlyph}>↑</Text>
+              )}
             </Pressable>
           </View>
-          <Text style={styles.composerCaption}>Écris naturellement. On est entre amis.</Text>
+          <Text style={styles.composerCaption}>
+            {sending ? "Envoi en cours..." : "Écris naturellement. On est entre amis."}
+          </Text>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -244,8 +291,10 @@ const styles = StyleSheet.create({
   sendPressed: { opacity: 0.75 },
   sendGlyph: { color: "#FFFFFF", fontWeight: "800", fontSize: 22, lineHeight: 25 },
   composerCaption: { textAlign: "center", color: colors.muted, fontSize: 10, marginTop: 7 },
-  missingState: { flex: 1, alignItems: "center", justifyContent: "center", gap: 15 },
-  missingTitle: { color: colors.ink, fontWeight: "700", fontSize: 18 },
+  sendError: { color: colors.danger, fontSize: 11, lineHeight: 16, marginBottom: 7 },
+  missingState: { flex: 1, alignItems: "center", justifyContent: "center", gap: 15, padding: spacing.xl },
+  missingTitle: { color: colors.ink, fontWeight: "700", fontSize: 18, textAlign: "center" },
+  missingText: { color: colors.secondary, fontSize: 12, textAlign: "center" },
   backButton: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20, backgroundColor: colors.forest },
   backButtonText: { color: "#FFFFFF", fontWeight: "700" },
 });

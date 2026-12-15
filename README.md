@@ -2,11 +2,11 @@
 
 **Build a life in French.**
 
-VIVRE is a mobile-first social simulation for French immersion. People enter a fictional contemporary community, build relationships with recurring AI characters, participate in conversations and events, and improve their French through meaningful communication.
+VIVRE is a native mobile social simulation for French immersion. People enter a fictional contemporary community, build relationships with recurring AI characters, participate in conversations and events, and improve their French through meaningful communication.
 
 ## Product direction
 
-- **Platforms:** iOS and Android, from one React Native codebase.
+- **Platforms:** iOS and Android, from one Expo + React Native codebase.
 - **Experience:** familiar messaging combined with a visually rich fictional neighbourhood.
 - **World:** a fictional neighbourhood in contemporary Lyon, France.
 - **Initial language:** French.
@@ -16,33 +16,23 @@ VIVRE is a mobile-first social simulation for French immersion. People enter a f
 ## Repository structure
 
 ```text
-apps/
-  mobile/       Expo + React Native application
-services/
-  api/          HTTP API and domain orchestration
-  worker/       Durable background processing
-packages/
-  contracts/    Shared API and event schemas
-  domain/       Product domain types and rules
-  ai/           Provider adapters and AI orchestration
-  characters/   Character definitions and prompts
-  events/       Event definitions and orchestration
-  config/       Shared tooling configuration
+apps/mobile/       Expo + React Native application
+services/api/      Server-side application API
+services/worker/   Durable background processing
+packages/          Shared domain, contracts, AI, character and event packages
 supabase/
-  migrations/   Version-controlled database changes
-  seed/         Development seed data
-docs/           Product, architecture and decision records
+  migrations/      Version-controlled PostgreSQL migrations
+docs/              Product, architecture and decision records
 ```
 
 ## Getting started
 
 ### Prerequisites
 
-- Node.js **22.13+** (or a supported even-numbered Node release)
-- pnpm (use the version pinned in `package.json`)
+- Node.js 22.13+ on a supported even-numbered Node release
+- Corepack and pnpm 12.29.0
 - Git
-- Expo account for device builds and distribution
-- Supabase project for authenticated backend development
+- Expo development build tooling for real iOS/Android device testing
 
 ### Install
 
@@ -51,22 +41,27 @@ corepack enable
 pnpm install
 ```
 
-### Configure the mobile app
+### Configure Supabase
 
-Copy `apps/mobile/.env.example` to `apps/mobile/.env` and provide:
+The VIVRE Supabase project is provisioned separately. Once the dedicated project exists:
 
-- `EXPO_PUBLIC_SUPABASE_URL`
-- `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+1. Initialize the local Supabase CLI configuration if it is not present: `supabase init`.
+2. Link the repository to the dedicated VIVRE project: `supabase link --project-ref <project-ref>`.
+3. Apply the versioned migrations: `supabase db push`.
+4. Copy `apps/mobile/.env.example` to `apps/mobile/.env`.
+5. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 
-Only public/publishable Supabase credentials belong in the mobile app. Never put a Supabase service-role key or permanent AI provider key in client-side configuration.
+Never put a Supabase service-role key, secret key or permanent AI-provider key in an `EXPO_PUBLIC_*` variable.
 
-### Run
+Until a VIVRE Supabase project is configured, the mobile app uses a clearly labelled in-memory preview. Preview messages are not persistent and reset when the app restarts.
+
+### Run the mobile application
 
 ```bash
-pnpm --filter @vivre/mobile start
+pnpm dev:mobile
 ```
 
-A native development build is the intended environment for validating the full application, especially audio, notifications and other native features.
+Use a native development build to validate microphone, audio, notifications and other native capabilities.
 
 ## Working principles
 
@@ -77,15 +72,22 @@ A native development build is the intended environment for validating the full a
 5. Messages persist independently of realtime connections.
 6. Event transitions are structured, validated and idempotent.
 7. Learning analysis must not interrupt the social conversation.
-8. Product decisions and database changes are documented and version-controlled.
+8. Product decisions, migrations and prompts are version-controlled.
 
 ## Documentation
 
 - [Product direction](docs/PRODUCT.md)
 - [System architecture](docs/ARCHITECTURE.md)
-- [Architecture decision records](docs/DECISIONS.md)
-- [Roadmap](docs/ROADMAP.md)
+- [Architecture decisions](docs/DECISIONS.md)
+- [Development roadmap](docs/ROADMAP.md)
 
-## Status
+## Current implementation status
 
-The repository foundation is being established. Product documentation and the initial mobile shell are not yet a complete or deployable VIVRE application. Backend integrations, database migrations, AI orchestration, voice and world simulation will be implemented in subsequent slices.
+- Product and architecture documentation: committed.
+- Native Expo navigation and visual shell: committed.
+- Inbox, individual conversation and group conversation preview: committed.
+- Supabase client, authentication, persistence repository and initial RLS migration: prepared in the current implementation slice.
+- Dedicated Supabase project and live migration execution: pending project selection.
+- Character AI responses, memory orchestration, event engine and voice: not yet connected.
+
+A committed UI or migration is not considered production-verified until it has been installed, deployed to the intended project and tested end-to-end on iOS and Android.

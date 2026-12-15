@@ -2,10 +2,19 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useReducer,
+  useRef,
   type ReactNode,
 } from "react";
+import { useAuth } from "../auth/AuthProvider";
+import { getSupabaseClient } from "../../lib/supabase";
+import {
+  loadConversations,
+  sendUserMessage,
+  subscribeToConversations,
+} from "./conversationRepository";
 
 export type Message = {
   id: string;
@@ -29,86 +38,141 @@ export type Conversation = {
 
 type State = {
   conversations: Conversation[];
+  isLoading: boolean;
+  isRemote: boolean;
+  error: string | null;
 };
 
 type Action =
+  | { type: "demo" }
+  | { type: "remote_loading" }
+  | { type: "loaded"; conversations: Conversation[] }
+  | { type: "failed"; error: string }
   | { type: "send"; conversationId: string; message: Message }
+  | { type: "receive"; conversationId: string; message: Message }
   | { type: "read"; conversationId: string };
 
+const demoConversations: Conversation[] = [
+  {
+    id: "camille",
+    title: "Camille",
+    subtitle: "En ligne récemment",
+    kind: "direct",
+    initials: "C",
+    avatarColor: "#F3E3D7",
+    unreadCount: 1,
+    messages: [
+      { id: "c1", senderId: "camille", senderName: "Camille", senderType: "character", text: "Coucou ! Ça va ?", createdAt: "2026-12-15T09:02:00.000Z" },
+      { id: "c2", senderId: "user", senderName: "Vous", senderType: "user", text: "Ça va et toi ?", createdAt: "2026-12-15T09:08:00.000Z" },
+      { id: "c3", senderId: "camille", senderName: "Camille", senderType: "character", text: "Très bien ! Dis, on fait quelque chose vendredi ?", createdAt: "2026-12-15T10:15:00.000Z" },
+      { id: "c4", senderId: "camille", senderName: "Camille", senderType: "character", text: "J'avais envie d'organiser un dîner avec tout le monde.", createdAt: "2026-12-15T10:16:00.000Z" },
+    ],
+  },
+  {
+    id: "thomas",
+    title: "Thomas",
+    subtitle: "A envoyé un message",
+    kind: "direct",
+    initials: "T",
+    avatarColor: "#DDE9B6",
+    unreadCount: 1,
+    messages: [
+      { id: "t1", senderId: "thomas", senderName: "Thomas", senderType: "character", text: "Frérot, faut que je te raconte un truc.", createdAt: "2026-12-15T09:18:00.000Z" },
+      { id: "t2", senderId: "user", senderName: "Vous", senderType: "user", text: "Qu'est-ce que t'as encore fait ? 😂", createdAt: "2026-12-15T09:20:00.000Z" },
+      { id: "t3", senderId: "thomas", senderName: "Thomas", senderType: "character", text: "J'ai envoyé un message à mon patron qui était destiné à mon meilleur pote...", createdAt: "2026-12-15T09:21:00.000Z" },
+    ],
+  },
+  {
+    id: "sarah",
+    title: "Sarah",
+    subtitle: "Toujours aussi franche",
+    kind: "direct",
+    initials: "S",
+    avatarColor: "#EAE7F2",
+    unreadCount: 0,
+    messages: [
+      { id: "s1", senderId: "user", senderName: "Vous", senderType: "user", text: "Je pense qu'on devrait choisir un endroit simple pour vendredi.", createdAt: "2026-12-14T18:12:00.000Z" },
+      { id: "s2", senderId: "sarah", senderName: "Sarah", senderType: "character", text: "Je suis pas du tout d'accord avec toi. Si on sort, autant choisir un endroit sympa.", createdAt: "2026-12-14T18:14:00.000Z" },
+    ],
+  },
+  {
+    id: "colocs",
+    title: "Les colocs",
+    subtitle: "Camille, Thomas, Sarah et Mehdi",
+    kind: "group",
+    initials: "LC",
+    avatarColor: "#E5EEE8",
+    unreadCount: 2,
+    messages: [
+      { id: "g1", senderId: "camille", senderName: "Camille", senderType: "character", text: "Les gars, on fait quelque chose vendredi ?", createdAt: "2026-12-15T08:52:00.000Z" },
+      { id: "g2", senderId: "thomas", senderName: "Thomas", senderType: "character", text: "Je peux pas, j'ai encore fait une connerie au boulot 😭", createdAt: "2026-12-15T08:54:00.000Z" },
+      { id: "g3", senderId: "sarah", senderName: "Sarah", senderType: "character", text: "Qu'est-ce que t'as fait cette fois ?", createdAt: "2026-12-15T08:55:00.000Z" },
+      { id: "g4", senderId: "mehdi", senderName: "Mehdi", senderType: "character", text: "Je propose qu'on commence par écouter sa version des faits.", createdAt: "2026-12-15T08:56:00.000Z" },
+    ],
+  },
+];
+
 const initialState: State = {
-  conversations: [
-    {
-      id: "camille",
-      title: "Camille",
-      subtitle: "En ligne récemment",
-      kind: "direct",
-      initials: "C",
-      avatarColor: "#F3E3D7",
-      unreadCount: 1,
-      messages: [
-        { id: "c1", senderId: "camille", senderName: "Camille", senderType: "character", text: "Coucou ! Ça va ?", createdAt: "2026-12-15T09:02:00.000Z" },
-        { id: "c2", senderId: "user", senderName: "Vous", senderType: "user", text: "Ça va et toi ?", createdAt: "2026-12-15T09:08:00.000Z" },
-        { id: "c3", senderId: "camille", senderName: "Camille", senderType: "character", text: "Très bien ! Dis, on fait quelque chose vendredi ?", createdAt: "2026-12-15T10:15:00.000Z" },
-        { id: "c4", senderId: "camille", senderName: "Camille", senderType: "character", text: "J'avais envie d'organiser un dîner avec tout le monde.", createdAt: "2026-12-15T10:16:00.000Z" },
-      ],
-    },
-    {
-      id: "thomas",
-      title: "Thomas",
-      subtitle: "A envoyé un message",
-      kind: "direct",
-      initials: "T",
-      avatarColor: "#DDE9B6",
-      unreadCount: 1,
-      messages: [
-        { id: "t1", senderId: "thomas", senderName: "Thomas", senderType: "character", text: "Frérot, faut que je te raconte un truc.", createdAt: "2026-12-15T09:18:00.000Z" },
-        { id: "t2", senderId: "user", senderName: "Vous", senderType: "user", text: "Qu'est-ce que t'as encore fait ? 😂", createdAt: "2026-12-15T09:20:00.000Z" },
-        { id: "t3", senderId: "thomas", senderName: "Thomas", senderType: "character", text: "J'ai envoyé un message à mon patron qui était destiné à mon meilleur pote...", createdAt: "2026-12-15T09:21:00.000Z" },
-      ],
-    },
-    {
-      id: "sarah",
-      title: "Sarah",
-      subtitle: "Toujours aussi franche",
-      kind: "direct",
-      initials: "S",
-      avatarColor: "#EAE7F2",
-      unreadCount: 0,
-      messages: [
-        { id: "s1", senderId: "user", senderName: "Vous", senderType: "user", text: "Je pense qu'on devrait choisir un endroit simple pour vendredi.", createdAt: "2026-12-14T18:12:00.000Z" },
-        { id: "s2", senderId: "sarah", senderName: "Sarah", senderType: "character", text: "Je suis pas du tout d'accord avec toi. Si on sort, autant choisir un endroit sympa.", createdAt: "2026-12-14T18:14:00.000Z" },
-      ],
-    },
-    {
-      id: "colocs",
-      title: "Les colocs",
-      subtitle: "Camille, Thomas, Sarah et Mehdi",
-      kind: "group",
-      initials: "LC",
-      avatarColor: "#E5EEE8",
-      unreadCount: 2,
-      messages: [
-        { id: "g1", senderId: "camille", senderName: "Camille", senderType: "character", text: "Les gars, on fait quelque chose vendredi ?", createdAt: "2026-12-15T08:52:00.000Z" },
-        { id: "g2", senderId: "thomas", senderName: "Thomas", senderType: "character", text: "Je peux pas, j'ai encore fait une connerie au boulot 😭", createdAt: "2026-12-15T08:54:00.000Z" },
-        { id: "g3", senderId: "sarah", senderName: "Sarah", senderType: "character", text: "Qu'est-ce que t'as fait cette fois ?", createdAt: "2026-12-15T08:55:00.000Z" },
-        { id: "g4", senderId: "mehdi", senderName: "Mehdi", senderType: "character", text: "Je propose qu'on commence par écouter sa version des faits.", createdAt: "2026-12-15T08:56:00.000Z" },
-      ],
-    },
-  ],
+  conversations: demoConversations,
+  isLoading: false,
+  isRemote: false,
+  error: null,
 };
+
+function sortByLatest(conversations: Conversation[]) {
+  return [...conversations].sort((a, b) => {
+    const aTime = a.messages[a.messages.length - 1]?.createdAt ?? "";
+    const bTime = b.messages[b.messages.length - 1]?.createdAt ?? "";
+    return bTime.localeCompare(aTime);
+  });
+}
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
-    case "send":
+    case "demo":
+      return initialState;
+    case "remote_loading":
       return {
-        conversations: state.conversations.map((conversation) =>
-          conversation.id === action.conversationId
-            ? { ...conversation, messages: [...conversation.messages, action.message], unreadCount: 0 }
-            : conversation,
-        ),
+        conversations: [],
+        isLoading: true,
+        isRemote: true,
+        error: null,
       };
+    case "loaded":
+      return {
+        conversations: sortByLatest(action.conversations),
+        isLoading: false,
+        isRemote: true,
+        error: null,
+      };
+    case "failed":
+      return {
+        conversations: [],
+        isLoading: false,
+        isRemote: true,
+        error: action.error,
+      };
+    case "send":
+    case "receive": {
+      const conversations = state.conversations.map((conversation) => {
+        if (conversation.id !== action.conversationId) return conversation;
+        if (conversation.messages.some((message) => message.id === action.message.id)) {
+          return conversation;
+        }
+        return {
+          ...conversation,
+          messages: [...conversation.messages, action.message],
+          unreadCount:
+            action.type === "receive" && action.message.senderType !== "user"
+              ? conversation.unreadCount + 1
+              : 0,
+        };
+      });
+      return { ...state, conversations: sortByLatest(conversations) };
+    }
     case "read":
       return {
+        ...state,
         conversations: state.conversations.map((conversation) =>
           conversation.id === action.conversationId
             ? { ...conversation, unreadCount: 0 }
@@ -122,7 +186,11 @@ function reducer(state: State, action: Action): State {
 
 type ConversationContextValue = {
   conversations: Conversation[];
-  sendMessage: (conversationId: string, text: string) => void;
+  isLoading: boolean;
+  isRemote: boolean;
+  error: string | null;
+  refresh: () => Promise<void>;
+  sendMessage: (conversationId: string, text: string) => Promise<void>;
   markRead: (conversationId: string) => void;
 };
 
@@ -130,32 +198,116 @@ const ConversationContext = createContext<ConversationContextValue | null>(null)
 
 export function ConversationProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
+  const { configured, session } = useAuth();
+  const membershipIds = useRef<Record<string, string>>({});
 
-  const sendMessage = useCallback((conversationId: string, text: string) => {
-    const cleanText = text.trim();
-    if (!cleanText) return;
+  const refresh = useCallback(async () => {
+    const client = getSupabaseClient();
+    if (!configured || !session || !client) {
+      membershipIds.current = {};
+      dispatch({ type: "demo" });
+      return;
+    }
 
-    dispatch({
-      type: "send",
-      conversationId,
-      message: {
-        id: "local-" + Date.now().toString(),
-        senderId: "user",
-        senderName: "Vous",
-        senderType: "user",
-        text: cleanText,
-        createdAt: new Date().toISOString(),
+    dispatch({ type: "remote_loading" });
+
+    try {
+      const displayName =
+        typeof session.user.user_metadata?.display_name === "string"
+          ? session.user.user_metadata.display_name
+          : null;
+      const { error: initializeError } = await client.rpc("initialize_world", {
+        p_display_name: displayName,
+      });
+      if (initializeError) throw initializeError;
+
+      const snapshot = await loadConversations(client, session.user.id);
+      membershipIds.current = snapshot.membershipIds;
+      dispatch({ type: "loaded", conversations: snapshot.conversations });
+    } catch (error) {
+      membershipIds.current = {};
+      dispatch({
+        type: "failed",
+        error: error instanceof Error ? error.message : "Impossible de charger les conversations.",
+      });
+    }
+  }, [configured, session?.user.id]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const conversationIds = useMemo(
+    () => state.conversations.map((conversation) => conversation.id).join("|"),
+    [state.conversations],
+  );
+
+  useEffect(() => {
+    const client = getSupabaseClient();
+    if (!state.isRemote || !session || !client || !conversationIds) return;
+
+    return subscribeToConversations(
+      client,
+      conversationIds.split("|"),
+      (conversationId, message) => {
+        dispatch({ type: "receive", conversationId, message });
       },
-    });
-  }, []);
+    );
+  }, [state.isRemote, session?.user.id, conversationIds]);
+
+  const sendMessage = useCallback(
+    async (conversationId: string, text: string) => {
+      const cleanText = text.trim();
+      if (!cleanText) return;
+
+      const client = getSupabaseClient();
+      if (state.isRemote && session && client) {
+        const senderMemberId = membershipIds.current[conversationId];
+        if (!senderMemberId) {
+          throw new Error("Vous n’êtes pas membre de cette conversation.");
+        }
+
+        const message = await sendUserMessage(
+          client,
+          conversationId,
+          senderMemberId,
+          cleanText,
+        );
+        dispatch({ type: "send", conversationId, message });
+        return;
+      }
+
+      dispatch({
+        type: "send",
+        conversationId,
+        message: {
+          id: "local-" + Date.now().toString() + "-" + Math.random().toString(36).slice(2, 7),
+          senderId: "user",
+          senderName: "Vous",
+          senderType: "user",
+          text: cleanText,
+          createdAt: new Date().toISOString(),
+        },
+      });
+    },
+    [session?.user.id, state.isRemote],
+  );
 
   const markRead = useCallback((conversationId: string) => {
     dispatch({ type: "read", conversationId });
   }, []);
 
   const value = useMemo(
-    () => ({ conversations: state.conversations, sendMessage, markRead }),
-    [state.conversations, sendMessage, markRead],
+    () => ({
+      conversations: state.conversations,
+      isLoading: state.isLoading,
+      isRemote: state.isRemote,
+      error: state.error,
+      refresh,
+      sendMessage,
+      markRead,
+    }),
+    [state, refresh, sendMessage, markRead],
   );
 
   return (
@@ -187,7 +339,10 @@ export function getConversationTime(conversation: Conversation) {
   const date = new Date(latest.createdAt);
   const now = new Date();
   if (date.toDateString() === now.toDateString()) {
-    return new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(date);
+    return new Intl.DateTimeFormat("fr-FR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(date);
   }
   return "Hier";
 }

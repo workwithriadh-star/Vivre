@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "expo-router";
 import {
+  ActivityIndicator,
   Pressable,
   StyleSheet,
   Text,
@@ -16,7 +17,13 @@ import {
 import { colors, radius, spacing } from "../../theme/tokens";
 
 export default function InboxScreen() {
-  const { conversations } = useConversations();
+  const {
+    conversations,
+    isLoading,
+    isRemote,
+    error,
+    refresh,
+  } = useConversations();
   const [search, setSearch] = useState("");
 
   const filteredConversations = useMemo(() => {
@@ -36,7 +43,7 @@ export default function InboxScreen() {
 
   return (
     <ScreenShell
-      eyebrow="MARDI · LYON"
+      eyebrow="LYON · FRANCE"
       title="Messages"
       subtitle="Your people, your conversations."
     >
@@ -78,61 +85,82 @@ export default function InboxScreen() {
         />
       </View>
 
-      <View style={styles.list}>
-        {filteredConversations.map((conversation, index) => (
-          <Link
-            key={conversation.id}
-            href={{ pathname: "/conversation/[id]", params: { id: conversation.id } }}
-            asChild
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={"Ouvrir la conversation " + conversation.title}
-              style={({ pressed }) => [
-                styles.conversation,
-                index === filteredConversations.length - 1 && styles.lastConversation,
-                pressed && styles.pressedRow,
-              ]}
+      {isLoading ? (
+        <View style={styles.statusState}>
+          <ActivityIndicator color={colors.forest} />
+          <Text style={styles.statusText}>On retrouve vos conversations...</Text>
+        </View>
+      ) : error ? (
+        <View style={styles.errorState}>
+          <Text style={styles.errorTitle}>Le quartier est momentanément inaccessible.</Text>
+          <Text style={styles.errorText}>{error}</Text>
+          <Pressable onPress={() => void refresh()} style={styles.retryButton}>
+            <Text style={styles.retryText}>Réessayer</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <View style={styles.list}>
+          {filteredConversations.map((conversation, index) => (
+            <Link
+              key={conversation.id}
+              href={{ pathname: "/conversation/[id]", params: { id: conversation.id } }}
+              asChild
             >
-              <View style={[styles.avatar, { backgroundColor: conversation.avatarColor }]}>
-                <Text style={styles.avatarText}>{conversation.initials}</Text>
-                {conversation.kind === "direct" ? <View style={styles.avatarOnline} /> : null}
-              </View>
-              <View style={styles.conversationBody}>
-                <View style={styles.nameRow}>
-                  <Text style={styles.name}>{conversation.title}</Text>
-                  <Text style={styles.time}>{getConversationTime(conversation)}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={"Ouvrir la conversation " + conversation.title}
+                style={({ pressed }) => [
+                  styles.conversation,
+                  index === filteredConversations.length - 1 && styles.lastConversation,
+                  pressed && styles.pressedRow,
+                ]}
+              >
+                <View style={[styles.avatar, { backgroundColor: conversation.avatarColor }]}>
+                  <Text style={styles.avatarText}>{conversation.initials}</Text>
+                  {conversation.kind === "direct" ? <View style={styles.avatarOnline} /> : null}
                 </View>
-                <View style={styles.previewRow}>
-                  <Text
-                    numberOfLines={1}
-                    style={[
-                      styles.preview,
-                      conversation.unreadCount > 0 && styles.previewUnread,
-                    ]}
-                  >
-                    {getConversationPreview(conversation)}
-                  </Text>
-                  {conversation.unreadCount > 0 ? (
-                    <View style={styles.unreadBadge}>
-                      <Text style={styles.unreadCount}>{conversation.unreadCount}</Text>
-                    </View>
-                  ) : null}
+                <View style={styles.conversationBody}>
+                  <View style={styles.nameRow}>
+                    <Text style={styles.name}>{conversation.title}</Text>
+                    <Text style={styles.time}>{getConversationTime(conversation)}</Text>
+                  </View>
+                  <View style={styles.previewRow}>
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        styles.preview,
+                        conversation.unreadCount > 0 && styles.previewUnread,
+                      ]}
+                    >
+                      {getConversationPreview(conversation)}
+                    </Text>
+                    {conversation.unreadCount > 0 ? (
+                      <View style={styles.unreadBadge}>
+                        <Text style={styles.unreadCount}>{conversation.unreadCount}</Text>
+                      </View>
+                    ) : null}
+                  </View>
                 </View>
-              </View>
-            </Pressable>
-          </Link>
-        ))}
-        {filteredConversations.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyTitle}>Aucune conversation</Text>
-            <Text style={styles.emptyText}>Essayez un autre nom ou un autre mot.</Text>
-          </View>
-        ) : null}
-      </View>
+              </Pressable>
+            </Link>
+          ))}
+          {filteredConversations.length === 0 ? (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyTitle}>
+                {search ? "Aucune conversation" : "Tout est calme pour le moment"}
+              </Text>
+              <Text style={styles.emptyText}>
+                {search ? "Essayez un autre nom ou un autre mot." : "Les conversations apparaîtront ici."}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      )}
 
       <Text style={styles.footerNote}>
-        Les conversations de cette version sont des données de démonstration.
+        {isRemote
+          ? "Vos conversations sont synchronisées avec votre monde VIVRE."
+          : "Mode aperçu · Les messages seront réinitialisés à la fermeture de l’application."}
       </Text>
     </ScreenShell>
   );
@@ -252,5 +280,24 @@ const styles = StyleSheet.create({
   emptyState: { alignItems: "center", padding: 28, gap: 6 },
   emptyTitle: { color: colors.ink, fontWeight: "700", fontSize: 14 },
   emptyText: { color: colors.secondary, fontSize: 12 },
+  statusState: { alignItems: "center", padding: 28, gap: 10 },
+  statusText: { color: colors.secondary, fontSize: 12 },
+  errorState: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    alignItems: "center",
+    gap: 9,
+  },
+  errorTitle: { color: colors.ink, fontSize: 14, fontWeight: "700", textAlign: "center" },
+  errorText: { color: colors.secondary, fontSize: 11, lineHeight: 17, textAlign: "center" },
+  retryButton: {
+    backgroundColor: colors.forest,
+    borderRadius: radius.pill,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    marginTop: 4,
+  },
+  retryText: { color: "#FFFFFF", fontWeight: "700", fontSize: 12 },
   footerNote: { color: colors.muted, fontSize: 10, textAlign: "center" },
 });
