@@ -13,46 +13,60 @@ This roadmap is ordered by system dependencies and product value, not by a promi
 - [ ] Complete character bible.
 - [ ] Complete world and location bible.
 - [ ] Complete event and narrative bible.
-- [ ] Agree visual design system.
-- [ ] Confirm app identifiers and developer accounts.
+- [ ] Agree final visual design system.
+- [ ] Confirm app-store developer accounts and identifiers.
 
 ## 1. Mobile and project foundation
 
-**Goal:** Get a clean iOS/Android application running on real devices.
+**Goal:** Establish the native iOS/Android application shell.
 
-- [ ] Install dependencies and commit lockfile.
-- [ ] Verify Expo SDK and native package compatibility.
+- [x] Create Expo + React Native app structure.
+- [x] Set up Expo Router and four primary tabs.
+- [x] Establish initial design tokens.
+- [x] Add Inbox, Neighbourhood, Plans and Language screens.
+- [x] Add individual and group conversation route.
+- [x] Add conversation composer and local preview state.
+- [x] Add environment variable template.
+- [ ] Install dependencies and commit pnpm lockfile.
+- [ ] Run Expo Doctor and TypeScript checks.
 - [ ] Configure Expo development builds.
-- [ ] Configure app identifiers, schemes and splash screen.
-- [ ] Establish navigation and design tokens.
-- [ ] Add environment validation.
-- [ ] Add CI checks and formatting.
 - [ ] Test on at least one iOS and one Android device.
 
 ## 2. Backend and identity
 
 **Goal:** Establish secure user and world ownership.
 
-- [ ] Create development Supabase project.
-- [ ] Configure authentication.
-- [ ] Create initial database migration.
-- [ ] Add RLS policies and security tests.
-- [ ] Implement API authentication and validation.
-- [ ] Create one isolated world instance per user.
+- [x] Add Supabase client with secure mobile session storage.
+- [x] Add email/password sign-in and sign-up screens.
+- [x] Add initial Postgres schema and RLS migration file.
+- [x] Add idempotent per-user world initialization function.
+- [x] Add initial character definitions and conversation seeding.
+- [x] Add private conversation Broadcast authorization policy.
+- [ ] Choose the Supabase organization and provision a dedicated VIVRE project.
+- [ ] Initialize and link the Supabase CLI configuration.
+- [ ] Apply the migration to the dedicated project.
+- [ ] Verify RLS and cross-user isolation with two test accounts.
+- [ ] Verify Auth session persistence on iOS and Android.
 - [ ] Add audit and operational logging.
+
+**Important status:** The migration and client integration are committed, but no VIVRE Supabase project exists yet. No migration has been applied to a live database. Until the project is configured, the mobile app intentionally uses an in-memory preview.
 
 ## 3. Social foundation
 
 **Goal:** Build a messaging product people enjoy using.
 
-- [ ] Inbox and conversation list.
-- [ ] Individual conversations.
-- [ ] Group conversations.
-- [ ] Durable message storage.
-- [ ] Realtime delivery and reconnect recovery.
-- [ ] Message status and read state.
-- [ ] Character profiles and seeded conversations.
-- [ ] Character dialogue adapter.
+- [x] Inbox and conversation list UI.
+- [x] Individual and group conversation UI.
+- [x] Local message composition and preview state.
+- [x] Supabase conversation repository.
+- [x] Durable message insert path in the mobile repository.
+- [x] Private Realtime subscription path.
+- [ ] Connect the app to the dedicated VIVRE Supabase project.
+- [ ] Verify message persistence across app restarts.
+- [ ] Verify realtime delivery and reconnect recovery.
+- [ ] Add robust read receipts and unread state.
+- [ ] Add message pagination and attachment handling.
+- [ ] Add character dialogue adapter and response worker.
 
 ## 4. Relationships, memory and world
 
