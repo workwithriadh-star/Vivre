@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { ScreenShell } from "../../components/ScreenShell";
+import { CharacterAvatar } from "../../components/CharacterAvatar";
 import {
   getConversationPreview,
   getConversationTime,
@@ -115,8 +116,13 @@ export default function InboxScreen() {
                   pressed && styles.pressedRow,
                 ]}
               >
-                <View style={[styles.avatar, { backgroundColor: conversation.avatarColor }]}>
-                  <Text style={styles.avatarText}>{conversation.initials}</Text>
+                <View style={styles.avatarWrap}>
+                  <CharacterAvatar
+                    name={conversation.title}
+                    initials={conversation.initials}
+                    color={conversation.avatarColor}
+                    size={50}
+                  />
                   {conversation.kind === "direct" ? <View style={styles.avatarOnline} /> : null}
                 </View>
                 <View style={styles.conversationBody}>
@@ -235,15 +241,7 @@ const styles = StyleSheet.create({
   },
   lastConversation: { borderBottomWidth: 0 },
   pressedRow: { opacity: 0.65 },
-  avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    alignItems: "center",
-    justifyContent: "center",
-    position: "relative",
-  },
-  avatarText: { color: colors.ink, fontSize: 16, fontWeight: "800" },
+  avatarWrap: { width: 50, height: 50, position: "relative" },
   avatarOnline: {
     position: "absolute",
     width: 10,
