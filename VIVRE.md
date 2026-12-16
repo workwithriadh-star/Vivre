@@ -635,6 +635,7 @@ Memory writing and retrieval are not yet a complete implemented system. Recent c
 12. **Four main pillars:** Inbox, World, Situations and French.
 13. **Situations are user-curated:** the user chooses and creates the ready-made practice content.
 14. **Learning through meaningful social challenge:** conversation should develop thinking and expression, not only grammar accuracy.
+15. **Purple/lavender visual identity:** the approved reference replaces the earlier forest-green visual direction. Preserve the five-position navigation layout and four actual destinations.
 
 ## Open product decisions
 
@@ -750,8 +751,8 @@ This section is the working checklist. Keep it current as code is changed and ve
 **Objective:** Establish one coherent, modern visual system for the entire VIVRE application, then apply it consistently across existing and future screens. The visual references are the clarity, restraint and craft of Notion and Claude, adapted to a human, social product rather than copied.
 
 **Visual direction**
-- Preserve VIVRE's existing colour palette and identity.
-- Use warm neutral surfaces as the foundation; apply forest green and the existing accent colours selectively.
+- Adopt the approved purple/lavender visual direction from the reference design, replacing the previous forest-green direction.
+- Use warm off-white and neutral surfaces as the foundation, with lavender/purple as the primary accent and active-state colour. Keep contrast accessible and use stronger purple selectively rather than saturating every surface.
 - Let typography, alignment, spacing and hierarchy do most of the visual work.
 - Prefer restrained borders and subtle surface distinctions over stacks of rounded cards.
 - Remove decorative elements that do not communicate meaning or support an interaction.
