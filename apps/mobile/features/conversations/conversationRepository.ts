@@ -174,10 +174,14 @@ export function subscribeToConversations(
         })
         .on("broadcast", { event: "character_status" }, (event) => {
           const outer = event as Record<string, unknown>;
-          const nested = outer.payload && typeof outer.payload === "object"
-            ? outer.payload as Record<string, unknown>
+          const first = outer.payload;
+          const nested = first && typeof first === "object"
+            ? first as Record<string, unknown>
             : undefined;
-          const sources = [nested, outer].filter(
+          const second = nested?.payload && typeof nested.payload === "object"
+            ? nested.payload as Record<string, unknown>
+            : undefined;
+          const sources = [second, nested, outer].filter(
             (value): value is Record<string, unknown> => Boolean(value) && typeof value === "object",
           );
           const status = sources.find((value) =>
