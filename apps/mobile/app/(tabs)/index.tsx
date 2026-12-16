@@ -64,8 +64,8 @@ export default function InboxScreen() {
             </Pressable>
           </View>
         ) : (
-          <View style={styles.list}>
-            {filteredConversations.map((conversation) => {
+          <View style={styles.listPanel}>
+            {filteredConversations.map((conversation, index) => {
               const unread = conversation.unreadCount > 0;
               const isCamille = conversation.title.toLocaleLowerCase("fr") === "camille";
 
@@ -78,28 +78,25 @@ export default function InboxScreen() {
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={"Ouvrir la conversation " + conversation.title}
-                    style={({ pressed }) => [styles.conversation, pressed && styles.pressedRow]}
+                    style={({ pressed }) => [
+                      styles.conversation,
+                      index > 0 && styles.conversationDivider,
+                      pressed && styles.pressedRow,
+                    ]}
                   >
                     <View style={styles.avatarWrap}>
                       <CharacterAvatar
                         name={conversation.title}
                         initials={conversation.initials}
                         color={conversation.avatarColor}
-                        size={48}
+                        size={64}
                       />
-                      {isCamille ? <View style={styles.onlineDot} /> : null}
                     </View>
 
                     <View style={styles.conversationBody}>
-                      <View style={styles.nameRow}>
-                        <Text numberOfLines={1} style={[styles.name, unread && styles.nameUnread]}>
-                          {conversation.title}
-                        </Text>
-                        <Text style={[styles.time, unread && styles.timeUnread]}>
-                          {getConversationTime(conversation)}
-                        </Text>
-                      </View>
-
+                      <Text numberOfLines={1} style={[styles.name, unread && styles.nameUnread]}>
+                        {conversation.title}
+                      </Text>
                       <View style={styles.previewRow}>
                         <Text numberOfLines={1} style={[styles.preview, unread && styles.previewUnread]}>
                           {getConversationPreview(conversation)}
@@ -110,12 +107,18 @@ export default function InboxScreen() {
                           </View>
                         ) : null}
                       </View>
-
                       {conversation.kind === "group" ? (
                         <Text numberOfLines={1} style={styles.groupLabel}>
                           {conversation.subtitle}
                         </Text>
                       ) : null}
+                    </View>
+
+                    <View style={styles.trailingMeta}>
+                      <Text style={[styles.time, unread && styles.timeUnread]}>
+                        {getConversationTime(conversation)}
+                      </Text>
+                      {isCamille ? <Text style={styles.onlinePill}>Online</Text> : null}
                     </View>
                   </Pressable>
                 </Link>
@@ -180,37 +183,46 @@ const styles = StyleSheet.create({
   },
   searchGlyph: { color: "#777184", fontSize: 22, lineHeight: 25 },
   searchInput: { flex: 1, color: "#211C35", fontSize: 13, paddingVertical: 8 },
-  list: { gap: 0 },
+  listPanel: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E7E0EB",
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 2,
+    overflow: "hidden",
+  },
   conversation: {
-    minHeight: 76,
+    minHeight: 98,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#E9E3ED",
+    gap: 13,
+    paddingVertical: 14,
+  },
+  conversationDivider: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "#EAE5ED",
   },
   pressedRow: { opacity: 0.62 },
-  avatarWrap: { width: 48, height: 48, position: "relative" },
-  onlineDot: {
-    position: "absolute",
-    right: 0,
-    bottom: 0,
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: "#53C779",
-    borderWidth: 2,
-    borderColor: "#FBF8FC",
-  },
-  conversationBody: { flex: 1, minWidth: 0, gap: 4 },
-  nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  name: { color: "#211C35", fontWeight: "600", fontSize: 15, flex: 1 },
+  avatarWrap: { width: 64, height: 64 },
+  conversationBody: { flex: 1, minWidth: 0, gap: 5 },
+  name: { color: "#211C35", fontWeight: "700", fontSize: 17, lineHeight: 22 },
   nameUnread: { fontWeight: "800" },
-  time: { color: "#A29BAB", fontSize: 10 },
+  trailingMeta: { alignSelf: "stretch", alignItems: "flex-end", justifyContent: "flex-start", gap: 9, paddingTop: 7, minWidth: 52 },
+  time: { color: "#A29BAB", fontSize: 11 },
   timeUnread: { color: "#6049C8", fontWeight: "700" },
+  onlinePill: {
+    color: "#279B5A",
+    backgroundColor: "#E8F7EE",
+    overflow: "hidden",
+    borderRadius: 14,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    fontSize: 10,
+    fontWeight: "700",
+  },
   previewRow: { flexDirection: "row", alignItems: "center", gap: 7 },
-  preview: { color: "#827B8E", fontSize: 12, lineHeight: 16, flex: 1 },
+  preview: { color: "#827B8E", fontSize: 13, lineHeight: 18, flex: 1 },
   previewUnread: { color: "#332B47", fontWeight: "600" },
   unreadBadge: {
     minWidth: 19,
@@ -222,7 +234,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   unreadCount: { color: "#FFFFFF", fontSize: 9, fontWeight: "800" },
-  groupLabel: { color: "#A29BAB", fontSize: 9, lineHeight: 12 },
+  groupLabel: { color: "#A29BAB", fontSize: 10, lineHeight: 14 },
   emptyState: { alignItems: "center", paddingHorizontal: 22, paddingVertical: 30, gap: 8 },
   emptyTitle: { color: "#211C35", fontWeight: "700", fontSize: 14, textAlign: "center" },
   emptyText: { color: "#827B8E", fontSize: 12, textAlign: "center", lineHeight: 18 },
