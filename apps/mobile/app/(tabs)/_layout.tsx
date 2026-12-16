@@ -7,13 +7,7 @@ import { colors } from "../../theme/tokens";
 function tabIcon(glyph: string, isTextIcon = false) {
   return ({ color, focused }: { color: string; focused: boolean }) => (
     <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-      <Text
-        style={[
-          styles.icon,
-          isTextIcon && styles.textIcon,
-          { color },
-        ]}
-      >
+      <Text style={[styles.icon, isTextIcon && styles.textIcon, { color }]}>
         {glyph}
       </Text>
     </View>
@@ -31,9 +25,7 @@ export default function TabLayout() {
     );
   }
 
-  if (configured && !session) {
-    return <Redirect href="/(auth)" />;
-  }
+  if (configured && !session) return <Redirect href="/(auth)" />;
 
   return (
     <Tabs
@@ -43,21 +35,17 @@ export default function TabLayout() {
         tabBarInactiveTintColor: colors.muted,
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
-          height: 76,
-          paddingTop: 7,
-          paddingBottom: 7,
-          paddingHorizontal: 8,
-          backgroundColor: colors.surface,
+          height: 72,
+          paddingTop: 8,
+          paddingBottom: 8,
+          paddingHorizontal: 12,
+          backgroundColor: colors.paper,
           borderTopColor: colors.line,
           borderTopWidth: StyleSheet.hairlineWidth,
           elevation: 0,
         },
-        tabBarItemStyle: {
-          borderRadius: 16,
-        },
-        tabBarIconStyle: {
-          marginTop: 1,
-        },
+        tabBarItemStyle: { borderRadius: 12 },
+        tabBarIconStyle: { marginTop: 0 },
         tabBarLabelStyle: {
           fontSize: 10,
           lineHeight: 13,
@@ -66,22 +54,10 @@ export default function TabLayout() {
         },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{ title: "Inbox", tabBarIcon: tabIcon("✉") }}
-      />
-      <Tabs.Screen
-        name="world"
-        options={{ title: "World", tabBarIcon: tabIcon("◎") }}
-      />
-      <Tabs.Screen
-        name="situations"
-        options={{ title: "Situations", tabBarIcon: tabIcon("✳") }}
-      />
-      <Tabs.Screen
-        name="french"
-        options={{ title: "French", tabBarIcon: tabIcon("Aa", true) }}
-      />
+      <Tabs.Screen name="index" options={{ title: "Inbox", tabBarIcon: tabIcon("⌑") }} />
+      <Tabs.Screen name="world" options={{ title: "World", tabBarIcon: tabIcon("◌") }} />
+      <Tabs.Screen name="situations" options={{ title: "Situations", tabBarIcon: tabIcon("✳") }} />
+      <Tabs.Screen name="french" options={{ title: "French", tabBarIcon: tabIcon("Aa", true) }} />
     </Tabs>
   );
 }
@@ -95,21 +71,12 @@ const styles = StyleSheet.create({
   },
   iconWrap: {
     width: 30,
-    height: 28,
+    height: 27,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 10,
+    borderRadius: 9,
   },
-  iconWrapActive: {
-    backgroundColor: colors.forestSoft,
-  },
-  icon: {
-    fontSize: 18,
-    lineHeight: 22,
-    fontWeight: "600",
-  },
-  textIcon: {
-    fontSize: 14,
-    letterSpacing: -0.8,
-  },
+  iconWrapActive: { backgroundColor: colors.forestSoft },
+  icon: { fontSize: 19, lineHeight: 22, fontWeight: "500" },
+  textIcon: { fontSize: 13, letterSpacing: -0.8 },
 });
