@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors, spacing } from "../theme/tokens";
+import { colors, spacing, typography } from "../theme/tokens";
 
 type ScreenShellProps = {
   eyebrow?: string;
@@ -10,17 +10,13 @@ type ScreenShellProps = {
   children: ReactNode;
 };
 
-export function ScreenShell({
-  eyebrow,
-  title,
-  subtitle,
-  children,
-}: ScreenShellProps) {
+export function ScreenShell({ eyebrow, title, subtitle, children }: ScreenShellProps) {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <View style={styles.heading}>
           {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
@@ -34,35 +30,33 @@ export function ScreenShell({
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.paper,
-  },
+  safeArea: { flex: 1, backgroundColor: colors.paper },
   content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xxl,
-    gap: spacing.lg,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xxxl,
+    gap: spacing.xl,
   },
-  heading: {
-    gap: 6,
-  },
+  heading: { gap: 9, paddingBottom: spacing.xs },
   eyebrow: {
     color: colors.forest,
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: "700",
-    letterSpacing: 1.5,
+    letterSpacing: 1.6,
     textTransform: "uppercase",
   },
   title: {
     color: colors.ink,
-    fontSize: 32,
-    fontWeight: "700",
-    letterSpacing: -0.8,
+    fontFamily: typography.display,
+    fontSize: 38,
+    fontWeight: "400",
+    letterSpacing: -1.1,
+    lineHeight: 44,
   },
   subtitle: {
     color: colors.secondary,
-    fontSize: 15,
-    lineHeight: 22,
+    fontSize: 14,
+    lineHeight: 21,
+    maxWidth: 310,
   },
 });
