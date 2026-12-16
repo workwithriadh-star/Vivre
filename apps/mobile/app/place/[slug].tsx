@@ -116,17 +116,17 @@ export default function PlaceScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { minHeight: 190, borderRadius: radius.lg, padding: spacing.lg, justifyContent: "flex-end", gap: 9 },
+  hero: { minHeight: 170, borderRadius: radius.md, padding: spacing.xl, justifyContent: "flex-end", gap: 9 },
   category: { color: colors.forest, fontSize: 10, fontWeight: "800", letterSpacing: 1.2 },
-  heroTitle: { color: colors.ink, fontSize: 28, fontWeight: "800" },
+  heroTitle: { color: colors.ink, fontFamily: "Georgia", fontSize: 31, fontWeight: "400" },
   heroMeta: { color: colors.secondary, fontSize: 13 },
-  section: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, gap: 10 },
+  section: { backgroundColor: "transparent", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingVertical: spacing.lg, paddingHorizontal: 0, gap: 10 },
   sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: "700" },
   body: { color: colors.secondary, fontSize: 14, lineHeight: 22 },
   detail: { color: colors.muted, fontSize: 12, lineHeight: 19 },
   people: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   person: { backgroundColor: colors.forestSoft, borderRadius: radius.pill, paddingHorizontal: 13, paddingVertical: 8 },
   personName: { color: colors.forest, fontSize: 12, fontWeight: "700" },
-  back: { minHeight: 48, justifyContent: "center", alignItems: "center", borderRadius: radius.md, backgroundColor: colors.forest },
+  back: { minHeight: 48, justifyContent: "center", alignItems: "center", borderRadius: radius.sm, backgroundColor: colors.forest },
   backText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
 });
