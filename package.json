@@ -10,7 +10,8 @@
     "dev:mobile": "pnpm --filter @vivre/mobile start",
     "typecheck:mobile": "pnpm --filter @vivre/mobile typecheck",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "dev:web": "pnpm --filter @vivre/mobile web"
   },
   "devDependencies": {
     "prettier": "^3.7.4",
