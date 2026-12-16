@@ -737,8 +737,8 @@ This section is the working checklist. Keep it current as code is changed and ve
 - [ ] Verify group conversation behaviour.
 - [ ] Add robust read receipts and unread state.
 - [ ] Add message pagination and attachment handling.
-- [ ] Refine Inbox visual hierarchy, conversation rows, search and loading/empty/error states.
-- [ ] Polish primary bottom navigation while preserving the existing palette and four-pillar structure.
+- [~] Refine Inbox visual hierarchy, conversation rows, search and loading/empty/error states. Initial redesign committed; runtime verification pending.
+- [~] Polish primary bottom navigation while preserving the existing palette and four-pillar structure. Icons, active-state treatment and spacing committed; runtime verification pending.
 - [ ] Verify Inbox and navigation refinements on an actual mobile device.
 
 **Current dialogue boundary:** direct conversations require one character reply. Group conversations can produce one or two character replies, with silence permitted where appropriate. Long-term memory writing, event-triggered dialogue and durable job recovery are not complete.
