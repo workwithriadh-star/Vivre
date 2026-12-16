@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "expo-router";
-import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { CharacterAvatar } from "../../components/CharacterAvatar";
 import { getConversationPreview, getConversationTime, useConversations } from "../../features/conversations/ConversationProvider";
 import { colors } from "../../theme/tokens";
@@ -27,7 +28,7 @@ const styles=StyleSheet.create({
  sectionHeader:{flexDirection:"row",alignItems:"baseline",justifyContent:"space-between",marginTop:1},sectionTitle:{color:"#211C35",fontSize:17,fontWeight:"800",letterSpacing:-0.3},sectionMeta:{color:"#9A93A4",fontSize:11},
  list:{gap:0},conversation:{minHeight:92,flexDirection:"row",alignItems:"center",gap:13,paddingVertical:14,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:"#E9E3ED"},pressedRow:{opacity:0.68},
  avatarWrap:{width:60,height:60,position:"relative"},onlineDot:{position:"absolute",right:0,bottom:1,width:13,height:13,borderRadius:7,backgroundColor:"#53C779",borderWidth:2,borderColor:"#FBF8FC"},
- conversationBody:{flex:1,minWidth:0,gap:6},nameRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8},name:{color:"#211C35",fontWeight:"650",fontSize:16,flexShrink:1},nameUnread:{fontWeight:"800"},time:{color:"#A29BAB",fontSize:10},timeUnread:{color:"#6049C8",fontWeight:"700"},
+ conversationBody:{flex:1,minWidth:0,gap:6},nameRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8},name:{color:"#211C35",fontWeight:"600",fontSize:16,flexShrink:1},nameUnread:{fontWeight:"800"},time:{color:"#A29BAB",fontSize:10},timeUnread:{color:"#6049C8",fontWeight:"700"},
  previewRow:{flexDirection:"row",alignItems:"center",gap:8},preview:{color:"#827B8E",fontSize:12,lineHeight:17,flex:1},previewUnread:{color:"#332B47",fontWeight:"600"},unreadBadge:{minWidth:21,height:21,paddingHorizontal:6,borderRadius:11,backgroundColor:"#6049C8",alignItems:"center",justifyContent:"center"},unreadCount:{color:"#FFFFFF",fontSize:10,fontWeight:"800"},groupLabel:{color:"#A29BAB",fontSize:10,lineHeight:14},
  emptyState:{alignItems:"center",paddingHorizontal:22,paddingVertical:34,gap:8},emptyTitle:{color:"#211C35",fontWeight:"700",fontSize:14,textAlign:"center"},emptyText:{color:"#827B8E",fontSize:12,textAlign:"center",lineHeight:18},
  statusState:{alignItems:"center",padding:30,gap:10},statusText:{color:"#827B8E",fontSize:12},errorState:{backgroundColor:"#FFFFFF",borderRadius:22,borderWidth:1,borderColor:"#EAE4EF",padding:18,alignItems:"center",gap:9},errorTitle:{color:"#211C35",fontSize:14,fontWeight:"700",textAlign:"center"},errorText:{color:"#827B8E",fontSize:11,lineHeight:17,textAlign:"center"},retryButton:{backgroundColor:"#6049C8",borderRadius:20,paddingHorizontal:18,paddingVertical:10,marginTop:4},retryText:{color:"#FFFFFF",fontWeight:"700",fontSize:12},pressed:{opacity:0.75},
