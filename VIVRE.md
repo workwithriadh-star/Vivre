@@ -737,8 +737,40 @@ This section is the working checklist. Keep it current as code is changed and ve
 - [ ] Verify group conversation behaviour.
 - [ ] Add robust read receipts and unread state.
 - [ ] Add message pagination and attachment handling.
+- [ ] Refine Inbox visual hierarchy, conversation rows, search and loading/empty/error states.
+- [ ] Polish primary bottom navigation while preserving the existing palette and four-pillar structure.
+- [ ] Verify Inbox and navigation refinements on an actual mobile device.
 
 **Current dialogue boundary:** direct conversations require one character reply. Group conversations can produce one or two character replies, with silence permitted where appropriate. Long-term memory writing, event-triggered dialogue and durable job recovery are not complete.
+
+### Phase 2 UI refinement: Inbox and navigation
+
+**Objective:** Improve the visual quality and usability of the Inbox and primary navigation while preserving VIVRE's existing visual identity.
+
+**Visual direction**
+- Preserve the current colour palette.
+- Refine typography, spacing, contrast, hierarchy and component consistency.
+- Keep the interface warm, clean, compact and social.
+- Do not introduce a new visual identity or unnecessary UI elements.
+
+**Inbox**
+- Improve conversation-list hierarchy and readability.
+- Refine character avatars, message previews, timestamps and unread indicators.
+- Improve search and its interaction.
+- Polish loading, empty and error states.
+- Keep conversations as the primary focus.
+
+**Navigation**
+- Refine icon and label consistency.
+- Make the active tab easier to identify.
+- Improve spacing, touch targets and safe-area handling.
+- Preserve the four-pillar navigation structure.
+
+**Constraints**
+- No changes to product architecture or navigation structure.
+- No removal of existing functionality.
+- Existing Phase 2 reliability requirements remain in scope.
+- Verify the design on an actual mobile device.
 
 ## 7.5 World, relationships and events
 
