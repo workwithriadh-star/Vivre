@@ -1,6 +1,7 @@
 import "react-native-url-polyfill/auto";
 
 import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 type SecureMeta = { version: string; count: number };
@@ -130,6 +131,22 @@ const secureSessionStorage = {
   },
 };
 
+const webSessionStorage = {
+  async getItem(key: string): Promise<string | null> {
+    if (typeof window === "undefined") return null;
+    return window.localStorage.getItem(key);
+  },
+  async setItem(key: string, value: string): Promise<void> {
+    if (typeof window !== "undefined") window.localStorage.setItem(key, value);
+  },
+  async removeItem(key: string): Promise<void> {
+    if (typeof window !== "undefined") window.localStorage.removeItem(key);
+  },
+};
+
+const sessionStorage =
+  Platform.OS === "web" ? webSessionStorage : secureSessionStorage;
+
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
 const supabasePublishableKey =
   process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
@@ -139,7 +156,7 @@ let client: SupabaseClient | null = null;
 if (supabaseUrl && supabasePublishableKey) {
   client = createClient(supabaseUrl, supabasePublishableKey, {
     auth: {
-      storage: secureSessionStorage,
+      storage: sessionStorage,
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
