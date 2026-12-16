@@ -1,6 +1,6 @@
 import { Link } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, radius, spacing } from "../theme/tokens";
+import { colors, spacing } from "../theme/tokens";
 
 type WorldSection = "neighbourhood" | "plans";
 
