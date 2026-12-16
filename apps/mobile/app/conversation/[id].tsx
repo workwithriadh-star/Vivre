@@ -32,18 +32,6 @@ function Avatar({ conversation, size = 42 }: { conversation: Conversation; size?
   );
 }
 
-const moodBubbleColors: Record<string, string> = {
-  happy: "#F1F3E9",
-  excited: "#F6EBDD",
-  amused: "#F1ECF6",
-  curious: "#EAF1F4",
-  thoughtful: "#EEF0ED",
-  tired: "#EFEFEA",
-  sad: "#EAF0F8",
-  irritated: "#F6E9E7",
-  worried: "#F1EDF0",
-};
-
 function MessageBubble({ message, group }: { message: Message; group: boolean }) {
   if (message.senderType === "system") {
     return (
@@ -54,7 +42,6 @@ function MessageBubble({ message, group }: { message: Message; group: boolean })
   }
 
   const ownMessage = message.senderType === "user";
-  const moodColor = message.mood ? moodBubbleColors[message.mood] : undefined;
 
   return (
     <View style={[styles.messageRow, ownMessage ? styles.ownRow : styles.otherRow]}>
@@ -75,7 +62,6 @@ function MessageBubble({ message, group }: { message: Message; group: boolean })
           style={[
             styles.bubble,
             ownMessage ? styles.ownBubble : styles.otherBubble,
-            !ownMessage && moodColor ? { backgroundColor: moodColor } : null,
           ]}
         >
           <Text style={[styles.messageText, ownMessage && styles.ownMessageText]}>
@@ -306,7 +292,7 @@ export default function ConversationScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.paper },
+  safeArea: { flex: 1, backgroundColor: "#EAE4F4" },
   keyboardView: { flex: 1 },
   header: {
     minHeight: 104,
