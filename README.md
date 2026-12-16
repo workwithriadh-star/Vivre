@@ -32,6 +32,7 @@ docs/              Product, architecture and decision records
 - Node.js 22.13+ on a supported even-numbered Node release
 - Corepack and pnpm 12.29.0
 - Git
+- Chrome (for the laptop phone-sized preview)
 - Expo development build tooling for real iOS/Android device testing
 
 ### Install
@@ -50,13 +51,22 @@ VIVRE's dedicated Supabase project is already provisioned in the Primary organiz
 3. Check migration alignment: `supabase migration list`. All five committed versions are already applied; `supabase db push` should have nothing new to apply.
 4. Copy `apps/mobile/.env.example` to `apps/mobile/.env`. It already contains the project's URL and publishable key.
 5. In Supabase Dashboard, open [Edge Function Secrets](https://supabase.com/dashboard/project/cgqpatfmfrrdzmdtafui/functions/secrets) and add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs only `Account > Workers AI > Read`. Optionally set `CLOUDFLARE_MODEL`; it defaults to `@cf/meta/llama-3.3-70b-instruct-fp8-fast`.
-6. Start the app with `pnpm dev:mobile`.
+6. Install the Expo web runtime packages from the SDK-matched versions: `pnpm --filter @vivre/mobile exec expo install react-dom react-native-web @expo/metro-runtime`.
+7. Start the phone-sized browser preview with `pnpm dev:web`.
 
 The publishable key is designed for client apps; Row Level Security is the security boundary. Cloudflare credentials belong only in Supabase Edge Function Secrets. Never put a Supabase secret/service-role key or an AI-provider key in an `EXPO_PUBLIC_*` variable.
 
 Without `apps/mobile/.env`, the mobile app uses the in-memory preview. Preview messages are not persistent and reset when the app restarts.
 
-### Run the mobile application
+### Run the phone-sized laptop preview
+
+```bash
+pnpm dev:web
+```
+
+Expo opens VIVRE in Chrome. Open Chrome DevTools (`Ctrl+Shift+I`), enable the Device Toolbar (`Ctrl+Shift+M`), and choose an iPhone-sized device or enter a custom viewport such as 390 × 844. Keep the device toolbar enabled while testing; Expo Fast Refresh updates the preview when code changes.
+
+### Run the native application
 
 ```bash
 pnpm dev:mobile
