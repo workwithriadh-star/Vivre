@@ -12,7 +12,7 @@ import {
 import { Redirect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../../features/auth/AuthProvider";
-import { colors, radius, spacing } from "../../theme/tokens";
+import { colors, spacing } from "../../theme/tokens";
 
 export default function AuthScreen() {
   const { configured, loading, session, signIn, signUp } = useAuth();
