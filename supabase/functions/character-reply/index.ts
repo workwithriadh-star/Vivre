@@ -406,9 +406,6 @@ Deno.serve(async (req: Request) => {
       });
       const limited = aiResponse.status === 429 || aiResponse.status === 503;
       return;
-        { error: limited ? "workers_ai_daily_limit_or_capacity" : "character_generation_unavailable" },
-        limited ? 503 : 502,
-      );
     }
 
     const aiPayload = await aiResponse.json() as {
