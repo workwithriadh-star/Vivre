@@ -1,13 +1,15 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
 import { ScreenShell } from "../../components/ScreenShell";
 import { CharacterAvatar } from "../../components/CharacterAvatar";
 import { colors, radius, spacing } from "../../theme/tokens";
 
 const places = [
-  { name: "L’appartement", detail: "Where the group lives", mark: "01", tint: colors.peach },
-  { name: "Café des Amis", detail: "Coffee, conversations, familiar faces", mark: "02", tint: colors.lime },
-  { name: "Le coworking", detail: "Workdays and unexpected encounters", mark: "03", tint: colors.lavender },
-  { name: "Le marché", detail: "A little everyday French", mark: "04", tint: colors.forestSoft },
+  { name: "L’appartement", detail: "Dîners et soirées improvisées", mark: "01", tint: colors.peach, slug: "appartement" },
+  { name: "Café des Amis", detail: "Café, habitués et rencontres", mark: "02", tint: colors.lime, slug: "cafe-des-amis" },
+  { name: "Atelier 17", detail: "Travail et projets créatifs", mark: "03", tint: colors.lavender, slug: "atelier-17" },
+  { name: "Le marché des Tilleuls", detail: "Produits frais et discussions", mark: "04", tint: colors.forestSoft, slug: "marche" },
+  { name: "Place des Tilleuls", detail: "Bancs, arbres et rencontres", mark: "05", tint: "#F0E4C9", slug: "place-des-tilleuls" },
 ];
 
 const characters = [
@@ -39,7 +41,11 @@ export default function NeighbourhoodScreen() {
       <Text style={styles.sectionTitle}>Places you know</Text>
       <View style={styles.placeList}>
         {places.map((place) => (
-          <View key={place.name} style={styles.place}>
+          <Pressable
+            key={place.name}
+            style={styles.place}
+            onPress={() => router.push({ pathname: "/place/[slug]", params: { slug: place.slug } })}
+          >
             <View style={[styles.placeMark, { backgroundColor: place.tint }]}>
               <Text style={styles.placeNumber}>{place.mark}</Text>
             </View>
@@ -48,7 +54,7 @@ export default function NeighbourhoodScreen() {
               <Text style={styles.placeDetail}>{place.detail}</Text>
             </View>
             <Text style={styles.chevron}>↗</Text>
-          </View>
+          </Pressable>
         ))}
       </View>
       <Text style={styles.sectionTitle}>Les habitants</Text>
@@ -75,7 +81,7 @@ export default function NeighbourhoodScreen() {
         ))}
       </View>
       <Text style={styles.note}>
-        Location cards are design scaffolding. Interactive place pages and location-linked story events are part of the world system.
+        Découvre les lieux du quartier. Les activités et les présences évolueront avec les événements.
       </Text>
     </ScreenShell>
   );
