@@ -95,7 +95,7 @@ The agreed target navigation is:
 
 Inbox is the default landing screen.
 
-**Navigation status:** the current app has four top-level tabs named Inbox, Neighbourhood, Plans and Language. The target navigation above requires a navigation and screen-structure update. Do not treat the target structure as already implemented.
+**Navigation status (16 December 2026):** implemented and manually verified in the local app. The four top-level tabs are Inbox, World, Situations and French. Neighbourhood and Plans are nested inside World. Situations currently has a placeholder screen; the curated library and practice flow remain unimplemented.
 
 ## What VIVRE is not
 
@@ -678,8 +678,8 @@ This section is the working checklist. Keep it current as code is changed and ve
 - [x] Architecture decisions recorded.
 - [x] Initial character canon created.
 - [x] Initial World and location canon created.
-- [ ] Update navigation to Inbox, World, Situations and French.
-- [ ] Move Plans inside World.
+- [x] Update navigation to Inbox, World, Situations and French. Manually verified on device.
+- [x] Move Plans inside World. Manually verified on device.
 - [ ] Design the dedicated Situations library and practice flow.
 - [ ] Define the user-authored situation content format.
 - [ ] Decide how the user first joins the existing social circle.
@@ -757,7 +757,7 @@ This section is the working checklist. Keep it current as code is changed and ve
 
 ## 7.6 Situations
 
-- [ ] Add Situations as a top-level navigation destination.
+- [x] Add Situations as a top-level navigation destination. The current screen is a placeholder; the practice experience remains outstanding.
 - [ ] Build the curated situation library.
 - [ ] Define and implement the situation content schema.
 - [ ] Support user-authored situations and content updates.
