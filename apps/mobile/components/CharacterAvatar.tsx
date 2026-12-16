@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 
 const AVATARS: Record<string, string> = {
@@ -28,10 +29,16 @@ export function CharacterAvatar({
   size?: number;
 }) {
   const uri = characterAvatarUri(name);
+  const [imageFailed, setImageFailed] = useState(false);
   return (
     <View style={[styles.frame, { width: size, height: size, borderRadius: size / 2, backgroundColor: color }]}>
-      {uri ? (
-        <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2 }} resizeMode="cover" />
+      {uri && !imageFailed ? (
+        <Image
+          source={{ uri }}
+          style={{ width: size, height: size, borderRadius: size / 2 }}
+          resizeMode="cover"
+          onError={() => setImageFailed(true)}
+        />
       ) : (
         <Text style={[styles.initials, { fontSize: size * 0.34 }]}>{initials ?? name.slice(0, 1).toUpperCase()}</Text>
       )}
