@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -107,7 +107,7 @@ export default function ConversationScreen() {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
     if (conversation) markRead(conversation.id);
@@ -143,6 +143,7 @@ export default function ConversationScreen() {
     );
   }
 
+  const conversationId = conversation.id;
   const groupSubtitle =
     conversation.kind === "group"
       ? "Groupe · " + conversation.subtitle
@@ -162,7 +163,7 @@ export default function ConversationScreen() {
     setSending(true);
     setSendError(null);
     try {
-      await sendMessage(conversation.id, cleanDraft);
+      await sendMessage(conversationId, cleanDraft);
       setDraft("");
       requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
     } catch (error) {
