@@ -36,16 +36,16 @@ export default function PlansScreen() {
 }
 
 const styles = StyleSheet.create({
-  featured: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.forest, borderRadius: radius.lg, padding: spacing.lg },
-  date: { width: 58, height: 66, borderRadius: 15, backgroundColor: "#FFFFFF", justifyContent: "center", alignItems: "center" },
+  featured: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: "#EFEEE8", borderRadius: radius.md, padding: spacing.lg },
+  date: { width: 58, height: 66, borderRadius: 12, backgroundColor: colors.forestSoft, justifyContent: "center", alignItems: "center" },
   dateDay: { color: colors.forest, fontSize: 25, fontWeight: "800" },
   dateMonth: { color: colors.forest, fontSize: 10, fontWeight: "800", letterSpacing: 1.1 },
   eventCopy: { flex: 1, gap: 5 },
-  eventStatus: { color: colors.lime, fontSize: 10, letterSpacing: 1.1, fontWeight: "700" },
-  eventTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
-  eventDetail: { color: "#E6EEE8", fontSize: 12 },
+  eventStatus: { color: colors.forest, fontSize: 10, letterSpacing: 1.1, fontWeight: "700" },
+  eventTitle: { color: colors.ink, fontFamily: "Georgia", fontSize: 21, fontWeight: "400" },
+  eventDetail: { color: colors.secondary, fontSize: 12 },
   sectionTitle: { color: colors.ink, fontWeight: "700", fontSize: 18 },
-  card: { backgroundColor: colors.surface, padding: spacing.lg, borderRadius: radius.lg, gap: 9 },
+  card: { backgroundColor: "transparent", paddingVertical: spacing.lg, paddingHorizontal: 0, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, gap: 9 },
   cardTitle: { color: colors.ink, fontWeight: "700", fontSize: 16 },
   cardBody: { color: colors.secondary, lineHeight: 21, fontSize: 13 },
   cardHint: { color: colors.forest, fontSize: 12, fontWeight: "700", marginTop: 3 },
