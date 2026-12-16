@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { ScreenShell } from "../../components/ScreenShell";
+import { CharacterAvatar } from "../../components/CharacterAvatar";
 import { colors, radius, spacing } from "../../theme/tokens";
 
 const places = [
@@ -7,6 +8,14 @@ const places = [
   { name: "Café des Amis", detail: "Coffee, conversations, familiar faces", mark: "02", tint: colors.lime },
   { name: "Le coworking", detail: "Workdays and unexpected encounters", mark: "03", tint: colors.lavender },
   { name: "Le marché", detail: "A little everyday French", mark: "04", tint: colors.forestSoft },
+];
+
+const characters = [
+  { name: "Camille", role: "Coordination événementielle", initials: "C", color: colors.peach },
+  { name: "Thomas", role: "Technicien son · DJ", initials: "T", color: colors.lime },
+  { name: "Sarah", role: "Graphiste indépendante", initials: "S", color: colors.lavender },
+  { name: "Mehdi", role: "Libraire", initials: "M", color: colors.forestSoft },
+  { name: "Inès", role: "Photographe · Illustratrice", initials: "I", color: "#F0E4C9" },
 ];
 
 export default function NeighbourhoodScreen() {
@@ -42,6 +51,29 @@ export default function NeighbourhoodScreen() {
           </View>
         ))}
       </View>
+      <Text style={styles.sectionTitle}>Les habitants</Text>
+      <View style={styles.peopleList}>
+        {characters.map((character, index) => (
+          <View
+            key={character.name}
+            style={[
+              styles.person,
+              index === characters.length - 1 && styles.lastPerson,
+            ]}
+          >
+            <CharacterAvatar
+              name={character.name}
+              initials={character.initials}
+              color={character.color}
+              size={48}
+            />
+            <View style={styles.personCopy}>
+              <Text style={styles.personName}>{character.name}</Text>
+              <Text style={styles.personRole}>{character.role}</Text>
+            </View>
+          </View>
+        ))}
+      </View>
       <Text style={styles.note}>
         Location cards are design scaffolding. Interactive place pages and location-linked story events are part of the world system.
       </Text>
@@ -69,5 +101,11 @@ const styles = StyleSheet.create({
   placeName: { color: colors.ink, fontSize: 14, fontWeight: "700" },
   placeDetail: { color: colors.secondary, fontSize: 12 },
   chevron: { color: colors.muted, fontSize: 17 },
+  peopleList: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: spacing.md },
+  person: { minHeight: 72, flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  lastPerson: { borderBottomWidth: 0 },
+  personCopy: { flex: 1, gap: 4 },
+  personName: { color: colors.ink, fontSize: 14, fontWeight: "700" },
+  personRole: { color: colors.secondary, fontSize: 12 },
   note: { color: colors.muted, fontSize: 11, lineHeight: 17 },
 });
