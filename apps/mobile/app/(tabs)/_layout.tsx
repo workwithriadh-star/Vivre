@@ -13,8 +13,16 @@ const TAB_PRESENTATION: Record<string, { label: string; glyph: string }> = {
 };
 
 type VivreTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
+type VivreNavigation = {
+  emit: (event: { type: "tabPress"; target: string; canPreventDefault: true }) => { defaultPrevented: boolean };
+  navigate: (name: string, params?: object) => void;
+};
 
-function VivreTabBar({ state, descriptors, navigation }: VivreTabBarProps) {
+function VivreTabBar(props: VivreTabBarProps) {
+  const { state, descriptors } = props;
+  // Expo Router supplies navigation at runtime; its inferred tabBar prop type
+  // omits it in this workspace because bottom-tabs is not a direct dependency.
+  const navigation = (props as VivreTabBarProps & { navigation: VivreNavigation }).navigation;
   const insets = useSafeAreaInsets();
   const leftRoutes = state.routes.filter((route) => route.name === "index" || route.name === "world");
   const rightRoutes = state.routes.filter((route) => route.name === "situations" || route.name === "french");
