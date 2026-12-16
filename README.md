@@ -42,11 +42,11 @@ pnpm install
 
 ### Configure Supabase
 
-VIVRE's dedicated Supabase project is provisioned in the Primary organization (Frankfurt, project ref cgqpatfmfrrdzmdtafui). All five versioned database migrations have been applied.
+VIVRE's dedicated Supabase project is provisioned in the Primary organization (Frankfurt, project ref cgqpatfmfrrdzmdtafui). All eight versioned database migrations have been applied.
 
 1. Initialize the local Supabase CLI configuration if it is not present: supabase init.
 2. Link this repository to VIVRE: supabase link --project-ref cgqpatfmfrrdzmdtafui.
-3. Check migration alignment: supabase migration list. All five committed versions are applied.
+3. Check migration alignment: supabase migration list. All eight committed versions are applied.
 4. Copy apps/mobile/.env.example to apps/mobile/.env if you have not already done so. It contains the project's URL and publishable key.
 5. The Cloudflare Workers AI credentials are configured in Supabase Edge Function Secrets. They remain server-side; never put them in the mobile app.
 6. Install the Expo web runtime packages from SDK-matched versions if needed: pnpm --filter @vivre/mobile exec expo install react-dom react-native-web @expo/metro-runtime.
@@ -98,7 +98,7 @@ Use a native development build to validate microphone, audio, notifications and 
 
 - Product direction, character bible and initial world bible: documented.
 - Expo mobile navigation, Inbox, individual/group conversation routes and initial Neighbourhood/Plans/Language screens: implemented.
-- Supabase project, five database migrations, RLS structure, seeded cast and protected world initialization: deployed; structural checks completed.
+- Supabase project, eight database migrations, RLS structure, seeded cast and protected world initialization: deployed; structural checks completed.
 - Authenticated character-reply Edge Function and Cloudflare Workers AI integration: deployed; first live direct conversation verified.
 - Character turn ledger, bounded attempts, rate limits and private Realtime status/reply delivery path: implemented.
 - Static place detail screens: implemented; dynamic presence, event state and location-linked social activity are not yet connected.
