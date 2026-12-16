@@ -89,7 +89,7 @@ export default function InboxScreen() {
                         name={conversation.title}
                         initials={conversation.initials}
                         color={conversation.avatarColor}
-                        size={64}
+                        size={60}
                       />
                     </View>
 
@@ -165,11 +165,11 @@ export default function InboxScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#FBF8FC" },
-  content: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 28, gap: 14 },
+  safeArea: { flex: 1, backgroundColor: colors.paper },
+  content: { paddingHorizontal: 22, paddingTop: 20, paddingBottom: 30, gap: 16 },
   header: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", paddingBottom: 2 },
-  title: { color: "#211C35", fontSize: 29, lineHeight: 36, fontWeight: "800", letterSpacing: -0.8 },
-  headerMeta: { color: "#9A93A4", fontSize: 11 },
+  title: { color: colors.ink, fontSize: 30, lineHeight: 37, fontWeight: "800", letterSpacing: -0.9 },
+  headerMeta: { color: colors.muted, fontSize: 11, fontWeight: "500" },
   searchBox: {
     minHeight: 44,
     flexDirection: "row",
@@ -181,8 +181,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#EAE4EF",
   },
-  searchGlyph: { color: "#777184", fontSize: 22, lineHeight: 25 },
-  searchInput: { flex: 1, color: "#211C35", fontSize: 13, paddingVertical: 8 },
+  searchGlyph: { color: colors.secondary, fontSize: 22, lineHeight: 25 },
+  searchInput: { flex: 1, color: colors.ink, fontSize: 13, paddingVertical: 9 },
   listPanel: {
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
@@ -201,12 +201,12 @@ const styles = StyleSheet.create({
   },
   conversationDivider: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "#EAE5ED",
+    borderTopColor: colors.line,
   },
   pressedRow: { opacity: 0.62 },
-  avatarWrap: { width: 64, height: 64 },
+  avatarWrap: { width: 60, height: 60 },
   conversationBody: { flex: 1, minWidth: 0, gap: 5 },
-  name: { color: "#211C35", fontWeight: "700", fontSize: 17, lineHeight: 22 },
+  name: { color: colors.ink, fontWeight: "700", fontSize: 16, lineHeight: 21 },
   nameUnread: { fontWeight: "800" },
   trailingMeta: { alignSelf: "stretch", alignItems: "flex-end", justifyContent: "flex-start", gap: 9, paddingTop: 7, minWidth: 52 },
   time: { color: "#A29BAB", fontSize: 11 },
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   previewRow: { flexDirection: "row", alignItems: "center", gap: 7 },
-  preview: { color: "#827B8E", fontSize: 13, lineHeight: 18, flex: 1 },
+  preview: { color: colors.secondary, fontSize: 12, lineHeight: 17, flex: 1 },
   previewUnread: { color: "#332B47", fontWeight: "600" },
   unreadBadge: {
     minWidth: 19,
@@ -234,8 +234,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   unreadCount: { color: "#FFFFFF", fontSize: 9, fontWeight: "800" },
-  groupLabel: { color: "#A29BAB", fontSize: 10, lineHeight: 14 },
-  emptyState: { alignItems: "center", paddingHorizontal: 22, paddingVertical: 30, gap: 8 },
+  groupLabel: { color: colors.muted, fontSize: 10, lineHeight: 14 },
+  emptyState: { alignItems: "center", paddingHorizontal: 22, paddingVertical: 34, gap: 8 },
   emptyTitle: { color: "#211C35", fontWeight: "700", fontSize: 14, textAlign: "center" },
   emptyText: { color: "#827B8E", fontSize: 12, textAlign: "center", lineHeight: 18 },
   statusState: { alignItems: "center", padding: 30, gap: 10 },
