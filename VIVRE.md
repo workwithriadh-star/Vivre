@@ -683,7 +683,9 @@ This section is the working checklist. Keep it current as code is changed and ve
 - [ ] Design the dedicated Situations library and practice flow.
 - [ ] Define the user-authored situation content format.
 - [ ] Decide how the user first joins the existing social circle.
-- [ ] Finalize visual design system.
+- [ ] Define and document the app-wide visual design system.
+- [ ] Audit and redesign all existing screens using the shared system.
+- [ ] Verify visual consistency and responsive behaviour across the app.
 - [ ] Confirm app-store developer accounts and identifiers.
 
 ## 7.2 Mobile application foundation
@@ -743,34 +745,52 @@ This section is the working checklist. Keep it current as code is changed and ve
 
 **Current dialogue boundary:** direct conversations require one character reply. Group conversations can produce one or two character replies, with silence permitted where appropriate. Long-term memory writing, event-triggered dialogue and durable job recovery are not complete.
 
-### Phase 2 UI refinement: Inbox and navigation
+### Phase 2 UI refinement: VIVRE app-wide design system and redesign
 
-**Objective:** Improve the visual quality and usability of the Inbox and primary navigation while preserving VIVRE's existing visual identity.
+**Objective:** Establish one coherent, modern visual system for the entire VIVRE application, then apply it consistently across existing and future screens. The visual references are the clarity, restraint and craft of Notion and Claude, adapted to a human, social product rather than copied.
 
 **Visual direction**
-- Preserve the current colour palette.
-- Refine typography, spacing, contrast, hierarchy and component consistency.
-- Keep the interface warm, clean, compact and social.
-- Do not introduce a new visual identity or unnecessary UI elements.
+- Preserve VIVRE's existing colour palette and identity.
+- Use warm neutral surfaces as the foundation; apply forest green and the existing accent colours selectively.
+- Let typography, alignment, spacing and hierarchy do most of the visual work.
+- Prefer restrained borders and subtle surface distinctions over stacks of rounded cards.
+- Remove decorative elements that do not communicate meaning or support an interaction.
+- Keep the result warm, human, calm, modern and recognisably VIVRE.
+- Do not copy Notion's or Claude's branding, layouts or product metaphors.
 
-**Inbox**
-- Improve conversation-list hierarchy and readability.
-- Refine character avatars, message previews, timestamps and unread indicators.
-- Improve search and its interaction.
-- Polish loading, empty and error states.
-- Keep conversations as the primary focus.
+**Design system**
+- Define typography roles, sizes, weights and line heights.
+- Define colour roles and accessible contrast expectations using the existing palette.
+- Define spacing, layout, sizing, radii, borders and elevation rules.
+- Standardise buttons, inputs, search, navigation, cards, lists, avatars, badges and feedback states.
+- Define interaction states, motion principles, loading, empty, error, disabled and pressed states.
+- Make reusable components the default so screens do not drift visually.
 
-**Navigation**
-- Refine icon and label consistency.
-- Make the active tab easier to identify.
-- Improve spacing, touch targets and safe-area handling.
-- Preserve the four-pillar navigation structure.
+**Application-wide scope**
+Apply the system consistently to:
+- Authentication and onboarding.
+- Primary navigation and app shell.
+- Inbox and conversation lists.
+- Individual and group conversations, including composer and message states.
+- World, Neighbourhood, location details and Plans.
+- Situations library, situation details and practice flow.
+- French learning, review and progress screens.
+- Settings, profile and account-related screens.
+- Future screens and shared components.
+
+**Implementation approach**
+1. Audit existing screens, shared components and design tokens.
+2. Define and document the design system before broad screen-by-screen changes.
+3. Refine shared primitives and navigation first.
+4. Redesign each existing screen using the shared system, preserving its product behaviour.
+5. Verify responsive layouts, accessibility, and real-device rendering.
 
 **Constraints**
-- No changes to product architecture or navigation structure.
-- No removal of existing functionality.
-- Existing Phase 2 reliability requirements remain in scope.
-- Verify the design on an actual mobile device.
+- No changes to product architecture, navigation structure or feature scope as part of visual redesign.
+- Do not remove existing functionality to simplify a screen.
+- Existing Phase 2 Inbox reliability requirements remain in scope.
+- Verify visual consistency across the full app, not only the Inbox.
+- Mark screens complete only after their key states and device rendering have been checked.
 
 ## 7.5 World, relationships and events
 
