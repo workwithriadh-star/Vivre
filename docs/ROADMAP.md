@@ -10,8 +10,8 @@ This roadmap is ordered by system dependencies and product value, not by a promi
 - [x] Record product direction.
 - [x] Record architecture baseline.
 - [x] Record architecture decisions.
-- [ ] Complete character bible.
-- [ ] Complete world and location bible.
+- [x] Complete character bible.
+- [x] Complete world and location bible v1 (`docs/WORLD-BIBLE.md`).
 - [ ] Complete event and narrative bible.
 - [ ] Agree final visual design system.
 - [ ] Confirm app-store developer accounts and identifiers.
