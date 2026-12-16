@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
-import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
+import type { ComponentProps } from "react";
 import { Redirect, Tabs } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../features/auth/AuthProvider";
@@ -12,7 +12,9 @@ const TAB_PRESENTATION: Record<string, { label: string; glyph: string }> = {
   french: { label: "Moi", glyph: "♙" },
 };
 
-function VivreTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+type VivreTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
+
+function VivreTabBar({ state, descriptors, navigation }: VivreTabBarProps) {
   const insets = useSafeAreaInsets();
   const leftRoutes = state.routes.filter((route) => route.name === "index" || route.name === "world");
   const rightRoutes = state.routes.filter((route) => route.name === "situations" || route.name === "french");
