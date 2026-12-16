@@ -19,6 +19,7 @@ type MessageRow = {
   sender_name: string;
   body: string;
   created_at: string;
+  metadata?: Record<string, unknown>;
 };
 
 function isMessageRow(value: unknown): value is MessageRow {
@@ -44,6 +45,7 @@ function mapMessage(row: MessageRow): Message {
     senderType: row.sender_type,
     text: row.body,
     createdAt: row.created_at,
+    mood: typeof row.metadata?.mood === "string" ? row.metadata.mood : undefined,
   };
 }
 
@@ -86,7 +88,7 @@ export async function loadConversations(
   // Fetch the most recent message window, then restore chronological display order.
   const { data: messageRows, error: messagesError } = await client
     .from("messages")
-    .select("id, conversation_id, sender_type, sender_name, body, created_at")
+    .select("id, conversation_id, sender_type, sender_name, body, created_at, metadata")
     .in("conversation_id", conversationIds)
     .order("created_at", { ascending: false })
     .limit(2000);
@@ -137,7 +139,7 @@ export async function sendUserMessage(
       body: text,
       client_message_id: Crypto.randomUUID(),
     })
-    .select("id, conversation_id, sender_type, sender_name, body, created_at")
+    .select("id, conversation_id, sender_type, sender_name, body, created_at, metadata")
     .single();
 
   if (error) throw error;
@@ -147,10 +149,17 @@ export async function sendUserMessage(
   return mapMessage(data);
 }
 
+export type CharacterStatusEvent = {
+  state: "thinking" | "typing" | "done" | "failed";
+  messageId: string;
+  displayNames: string[];
+};
+
 export function subscribeToConversations(
   client: SupabaseClient,
   conversationIds: string[],
   onMessage: (conversationId: string, message: Message) => void,
+  onStatus?: (conversationId: string, status: CharacterStatusEvent) => void,
 ) {
   let disposed = false;
   const channels: ReturnType<SupabaseClient["channel"]>[] = [];
@@ -162,6 +171,28 @@ export function subscribeToConversations(
       const channel = client
         .channel("conversation:" + conversationId, {
           config: { private: true },
+        })
+        .on("broadcast", { event: "character_status" }, (event) => {
+          const outer = event as Record<string, unknown>;
+          const nested = outer.payload && typeof outer.payload === "object"
+            ? outer.payload as Record<string, unknown>
+            : undefined;
+          const sources = [nested, outer].filter(
+            (value): value is Record<string, unknown> => Boolean(value) && typeof value === "object",
+          );
+          const status = sources.find((value) =>
+            ["thinking","typing","done","failed"].includes(String(value.state)) &&
+            typeof value.message_id === "string"
+          );
+          if (status && onStatus) {
+            onStatus(conversationId, {
+              state: status.state as CharacterStatusEvent["state"],
+              messageId: status.message_id as string,
+              displayNames: Array.isArray(status.display_names)
+                ? status.display_names.filter((name): name is string => typeof name === "string")
+                : [],
+            });
+          }
         })
         .on("broadcast", { event: "INSERT" }, (event) => {
           const outer = event as Record<string, unknown>;
