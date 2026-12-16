@@ -127,6 +127,60 @@ Learning happens primarily inside ordinary social interaction.
 
 Structured situations and roleplays can supplement the social world, but should not replace the ongoing character experience.
 
+## Conversation formats
+
+The social messaging experience should support:
+- Text messages.
+- User-recorded voice memos.
+- Voice messages received from characters.
+- Spoken calls with a character.
+
+Text is the current implementation focus. Voice memos and calls are product goals to implement in stages. Characters should have believable reasons to contact the user, share stories, ask questions and continue previous conversations.
+
+## Situations and roleplay
+
+Situations put the user directly into a conversation that requires a response. They can cover everyday life, social interactions, funny or absurd moments, professional situations and unexpected events.
+
+Two formats can coexist:
+- **Ready-made situations:** authored practice where the user chooses, constructs or speaks a response.
+- **AI roleplay:** dynamic conversations where a character reacts to what the user says and the situation can evolve.
+
+Situations should complement the ongoing social world rather than becoming the only way to practise. Film, television and social media may inspire original situations and expressions, but VIVRE must not copy copyrighted scripts or clips.
+
+## Optional learning support
+
+The original three assistance levels remain useful as optional tools:
+
+1. **No help:** the user formulates a response independently and the character reacts naturally.
+2. **Useful words and expressions:** relevant vocabulary or phrases help the user construct a response.
+3. **Read aloud:** the user reads a sentence aloud, focusing on pronunciation, rhythm and intonation.
+
+These are support modes, not the main navigation or the default shape of every conversation.
+
+## Focused practice duration
+
+Ongoing social conversations should not be forced into fixed sessions. For explicitly started practice or roleplay, proposed durations are 2, 5, 10 or 20 minutes. These remain options to validate.
+
+## Feedback and scoring
+
+Language feedback may evaluate:
+- Grammar.
+- Naturalness.
+- Vocabulary.
+- Fluency.
+- Pronunciation.
+
+The exact scoring methodology and weighting remain undecided. Feedback should prioritize useful explanations and natural alternatives over a score that interrupts the social experience.
+
+## Subscription hypothesis
+
+The initial subscription idea remains unvalidated:
+- **Free:** a limited number of ready-made situations per day.
+- **Paid:** a limited allowance of AI conversations and full access to ready-made situations.
+- **Higher paid tier:** a higher AI conversation allowance.
+
+Counting AI usage by minutes rather than sessions was proposed because conversation lengths vary. Tier names, exact limits, pricing and packaging remain open decisions. Scripted practice should not automatically consume the same allowance as dynamic AI conversations.
+
 ## Product quality bar
 
 - Characters are distinguishable without relying on their names or avatars.
