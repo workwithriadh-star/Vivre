@@ -1,16 +1,16 @@
 export const colors = {
-  paper: "#F7F6F2",
-  surface: "#FFFFFF",
-  ink: "#202820",
-  secondary: "#68716A",
-  muted: "#929A91",
-  forest: "#315E4B",
-  forestSoft: "#E5EEE8",
-  lime: "#DDE9B6",
-  peach: "#F3E3D7",
-  lavender: "#EAE7F2",
-  line: "#E7E7E0",
-  danger: "#B65B4B",
+  paper: "#F7F3F7",
+  surface: "#FFFCFF",
+  ink: "#211C35",
+  secondary: "#777184",
+  muted: "#A19BAA",
+  forest: "#6049C8",
+  forestSoft: "#EEE9FA",
+  lime: "#E4DDF7",
+  peach: "#F3E3EF",
+  lavender: "#EAE4F4",
+  line: "#EAE4EC",
+  danger: "#B65B68",
 } as const;
 
 export const spacing = {
@@ -24,14 +24,14 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  xs: 6,
-  sm: 10,
-  md: 14,
-  lg: 18,
+  xs: 8,
+  sm: 13,
+  md: 18,
+  lg: 24,
   pill: 999,
 } as const;
 
 export const typography = {
-  display: "Georgia",
+  display: "System",
   body: "System",
 } as const;
