@@ -29,10 +29,10 @@ export default function SituationsScreen() {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.lavender,
-    padding: spacing.lg,
-    borderRadius: radius.lg,
-    gap: 10,
+    backgroundColor: "transparent",
+    paddingVertical: spacing.sm,
+    paddingHorizontal: 0,
+    gap: 12,
   },
   cardEyebrow: {
     color: colors.forest,
@@ -42,9 +42,10 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     color: colors.ink,
-    fontSize: 24,
-    lineHeight: 29,
-    fontWeight: "700",
+    fontFamily: "Georgia",
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: "400",
   },
   cardBody: {
     color: colors.secondary,
@@ -52,9 +53,11 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   status: {
-    backgroundColor: colors.surface,
-    padding: spacing.lg,
-    borderRadius: radius.lg,
+    backgroundColor: "transparent",
+    paddingVertical: spacing.lg,
+    paddingHorizontal: 0,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.line,
     gap: 7,
   },
   statusTitle: {
