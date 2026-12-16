@@ -36,7 +36,12 @@ export type Conversation = {
   messages: Message[];
 };
 
-type ReplyJob = { messageId: string; status: "pending" | "failed" };
+type ReplyJob = {
+  messageId: string;
+  status: "pending" | "failed";
+  phase?: "thinking" | "typing";
+  characterNames?: string[];
+};
 
 type State = {
   conversations: Conversation[];
@@ -52,6 +57,7 @@ type Action =
   | { type: "loaded"; conversations: Conversation[] }
   | { type: "failed"; error: string }
   | { type: "reply_pending"; conversationId: string; messageId: string }
+  | { type: "reply_status"; conversationId: string; messageId: string; phase: "thinking" | "typing"; characterNames: string[] }
   | { type: "reply_failed"; conversationId: string; messageId: string }
   | { type: "reply_done"; conversationId: string; messageId: string }
   | { type: "send"; conversationId: string; message: Message }
@@ -167,9 +173,24 @@ function reducer(state: State, action: Action): State {
         ...state,
         replyJobs: {
           ...state.replyJobs,
-          [action.conversationId]: { messageId: action.messageId, status: "pending" },
+          [action.conversationId]: { messageId: action.messageId, status: "pending", phase: "thinking", characterNames: [] },
         },
       };
+    case "reply_status": {
+      const current = state.replyJobs[action.conversationId];
+      if (!current || current.messageId !== action.messageId || current.status !== "pending") return state;
+      return {
+        ...state,
+        replyJobs: {
+          ...state.replyJobs,
+          [action.conversationId]: {
+            ...current,
+            phase: action.phase,
+            characterNames: action.characterNames,
+          },
+        },
+      };
+    }
     case "reply_failed":
       return {
         ...state,
@@ -287,6 +308,21 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
       (conversationId, message) => {
         dispatch({ type: "receive", conversationId, message });
       },
+      (conversationId, status) => {
+        if (status.state === "thinking" || status.state === "typing") {
+          dispatch({
+            type: "reply_status",
+            conversationId,
+            messageId: status.messageId,
+            phase: status.state,
+            characterNames: status.displayNames,
+          });
+        } else if (status.state === "done") {
+          dispatch({ type: "reply_done", conversationId, messageId: status.messageId });
+        } else if (status.state === "failed") {
+          dispatch({ type: "reply_failed", conversationId, messageId: status.messageId });
+        }
+      },
     );
   }, [state.isRemote, session?.user.id, conversationIds]);
 
@@ -312,6 +348,12 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
             created_at?: string;
           }>;
         } | null;
+
+        if (result?.status === "accepted" || result?.status === "processing") {
+          // The Edge Function continues in the background. Realtime status events
+          // clear this pending state when the character finishes or stays silent.
+          return;
+        }
 
         if (result?.status === "completed" && Array.isArray(result.replies)) {
           for (const reply of result.replies) {
