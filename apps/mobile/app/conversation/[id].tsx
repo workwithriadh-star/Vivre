@@ -19,21 +19,30 @@ import {
   type Message,
 } from "../../features/conversations/ConversationProvider";
 import { colors, radius, spacing } from "../../theme/tokens";
+import { CharacterAvatar } from "../../components/CharacterAvatar";
 
 function Avatar({ conversation, size = 42 }: { conversation: Conversation; size?: number }) {
   return (
-    <View
-      style={[
-        styles.avatar,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: conversation.avatarColor },
-      ]}
-    >
-      <Text style={[styles.avatarText, { fontSize: size > 44 ? 15 : 13 }]}>
-        {conversation.initials}
-      </Text>
-    </View>
+    <CharacterAvatar
+      name={conversation.title}
+      initials={conversation.initials}
+      color={conversation.avatarColor}
+      size={size}
+    />
   );
 }
+
+const moodBubbleColors: Record<string, string> = {
+  happy: "#F1F3E9",
+  excited: "#F6EBDD",
+  amused: "#F1ECF6",
+  curious: "#EAF1F4",
+  thoughtful: "#EEF0ED",
+  tired: "#EFEFEA",
+  sad: "#EAF0F8",
+  irritated: "#F6E9E7",
+  worried: "#F1EDF0",
+};
 
 function MessageBubble({ message, group }: { message: Message; group: boolean }) {
   if (message.senderType === "system") {
@@ -45,14 +54,30 @@ function MessageBubble({ message, group }: { message: Message; group: boolean })
   }
 
   const ownMessage = message.senderType === "user";
+  const moodColor = message.mood ? moodBubbleColors[message.mood] : undefined;
 
   return (
     <View style={[styles.messageRow, ownMessage ? styles.ownRow : styles.otherRow]}>
+      {!ownMessage ? (
+        <View style={styles.messageAvatar}>
+          <CharacterAvatar
+            name={message.senderName}
+            initials={message.senderName.slice(0, 1)}
+            size={30}
+          />
+        </View>
+      ) : null}
       <View style={[styles.messageColumn, ownMessage ? styles.ownColumn : styles.otherColumn]}>
         {group && !ownMessage ? (
           <Text style={styles.senderName}>{message.senderName}</Text>
         ) : null}
-        <View style={[styles.bubble, ownMessage ? styles.ownBubble : styles.otherBubble]}>
+        <View
+          style={[
+            styles.bubble,
+            ownMessage ? styles.ownBubble : styles.otherBubble,
+            !ownMessage && moodColor ? { backgroundColor: moodColor } : null,
+          ]}
+        >
           <Text style={[styles.messageText, ownMessage && styles.ownMessageText]}>
             {message.text}
           </Text>
@@ -123,6 +148,12 @@ export default function ConversationScreen() {
       ? "Groupe · " + conversation.subtitle
       : conversation.subtitle;
   const replyJob = replyJobs[conversation.id];
+  const typingNames = replyJob?.characterNames ?? [];
+  const typingLabel = replyJob?.phase === "typing"
+    ? (typingNames.length > 1
+        ? typingNames.join(" et ") + " écrivent…"
+        : (typingNames[0] ?? conversation.title) + " écrit…")
+    : (conversation.kind === "group" ? "Ils réfléchissent…" : conversation.title + " réfléchit…");
 
   async function handleSend() {
     const cleanDraft = draft.trim();
@@ -176,8 +207,8 @@ export default function ConversationScreen() {
               {groupSubtitle}
             </Text>
           </View>
-          <View style={styles.headerMark}>
-            <View style={styles.onlineDot} />
+          <View style={styles.headerLocation}>
+            <Text style={styles.headerLocationText}>Lyon</Text>
           </View>
         </View>
 
@@ -198,6 +229,20 @@ export default function ConversationScreen() {
               group={conversation.kind === "group"}
             />
           ))}
+          {replyJob?.status === "pending" ? (
+            <View style={styles.typingRow}>
+              <CharacterAvatar
+                name={typingNames[0] ?? conversation.title}
+                initials={typingNames[0]?.slice(0, 1) ?? conversation.initials}
+                color={conversation.avatarColor}
+                size={30}
+              />
+              <View style={styles.typingBubble}>
+                <Text style={styles.typingDots}>•••</Text>
+              </View>
+              <Text style={styles.typingLabel}>{typingLabel}</Text>
+            </View>
+          ) : null}
         </ScrollView>
 
         <View style={styles.composerArea}>
@@ -251,11 +296,7 @@ export default function ConversationScreen() {
             </Pressable>
           </View>
           <Text style={styles.composerCaption}>
-            {sending
-            ? "Envoi en cours..."
-            : replyJob?.status === "pending"
-              ? "Ils sont en train de répondre..."
-              : "Écris naturellement. On est entre amis."}
+            {sending ? "Envoi en cours..." : "Écris naturellement. On est entre amis."}
           </Text>
         </View>
       </KeyboardAvoidingView>
@@ -278,21 +319,20 @@ const styles = StyleSheet.create({
   },
   backHit: { width: 30, alignItems: "flex-start", justifyContent: "center" },
   backGlyph: { fontSize: 38, lineHeight: 42, color: colors.ink, fontWeight: "300" },
-  avatar: { alignItems: "center", justifyContent: "center" },
-  avatarText: { color: colors.ink, fontWeight: "800" },
   headerCopy: { flex: 1, gap: 3 },
   headerTitle: { color: colors.ink, fontSize: 15, fontWeight: "700" },
   headerSubtitle: { color: colors.secondary, fontSize: 11 },
-  headerMark: { width: 30, alignItems: "center", justifyContent: "center" },
-  onlineDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#6B9A70" },
+  headerLocation: { paddingHorizontal: 10, paddingVertical: 6, backgroundColor: "#EDECE6", borderRadius: radius.pill },
+  headerLocationText: { color: colors.secondary, fontSize: 10, fontWeight: "600" },
   messages: { flex: 1 },
   messagesContent: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.xl, gap: 13 },
   dayMarker: { alignSelf: "center", backgroundColor: "#EDECE6", borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6, marginBottom: 5 },
   dayMarkerText: { color: colors.muted, fontSize: 9, letterSpacing: 1.2, fontWeight: "700" },
-  messageRow: { width: "100%", flexDirection: "row" },
+  messageRow: { width: "100%", flexDirection: "row", gap: 8, alignItems: "flex-end" },
+  messageAvatar: { width: 30, height: 30, marginBottom: 17 },
   ownRow: { justifyContent: "flex-end" },
   otherRow: { justifyContent: "flex-start" },
-  messageColumn: { maxWidth: "84%", gap: 4 },
+  messageColumn: { maxWidth: "80%", gap: 4 },
   ownColumn: { alignItems: "flex-end" },
   otherColumn: { alignItems: "flex-start" },
   senderName: { color: colors.forest, fontWeight: "700", fontSize: 11, marginLeft: 4, marginBottom: 1 },
@@ -313,6 +353,10 @@ const styles = StyleSheet.create({
   sendPressed: { opacity: 0.75 },
   sendGlyph: { color: "#FFFFFF", fontWeight: "800", fontSize: 22, lineHeight: 25 },
   composerCaption: { textAlign: "center", color: colors.muted, fontSize: 10, marginTop: 7 },
+  typingRow: { width: "100%", flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 3 },
+  typingBubble: { minWidth: 52, height: 34, paddingHorizontal: 13, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface, borderRadius: 17, borderBottomLeftRadius: 5 },
+  typingDots: { color: colors.secondary, fontSize: 17, letterSpacing: 2, lineHeight: 20 },
+  typingLabel: { color: colors.secondary, fontSize: 11, fontStyle: "italic" },
   replyErrorRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 },
   replyErrorText: { flex: 1, color: colors.danger, fontSize: 11, lineHeight: 16 },
   retryReplyButton: { paddingHorizontal: 11, paddingVertical: 7, borderRadius: 14, backgroundColor: "#E5EEE8" },
