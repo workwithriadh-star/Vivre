@@ -39,9 +39,9 @@ export default function TabLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: "Inbox" }} />
-      <Tabs.Screen name="neighbourhood" options={{ title: "World" }} />
-      <Tabs.Screen name="plans" options={{ title: "Plans" }} />
-      <Tabs.Screen name="language" options={{ title: "French" }} />
+      <Tabs.Screen name="world" options={{ title: "World" }} />
+      <Tabs.Screen name="situations" options={{ title: "Situations" }} />
+      <Tabs.Screen name="french" options={{ title: "French" }} />
     </Tabs>
   );
 }

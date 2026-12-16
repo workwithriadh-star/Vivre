@@ -8,9 +8,9 @@ const skills = [
   { label: "Expressing opinions", value: "To explore" },
 ];
 
-export default function LanguageScreen() {
+export default function FrenchScreen() {
   return (
-    <ScreenShell eyebrow="Your French" title="Language" subtitle="A picture of how you communicate, not just what you remember.">
+    <ScreenShell eyebrow="Your French" title="French" subtitle="A picture of how you communicate, not just what you remember.">
       <View style={styles.profileCard}>
         <Text style={styles.profileEyebrow}>YOUR COMMUNICATION PROFILE</Text>
         <Text style={styles.level}>A little more natural, every day.</Text>

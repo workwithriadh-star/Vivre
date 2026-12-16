@@ -1,8 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { ScreenShell } from "../../components/ScreenShell";
-import { CharacterAvatar } from "../../components/CharacterAvatar";
-import { colors, radius, spacing } from "../../theme/tokens";
+import { ScreenShell } from "../../../components/ScreenShell";
+import { CharacterAvatar } from "../../../components/CharacterAvatar";
+import { WorldSubnav } from "../../../components/WorldSubnav";
+import { colors, radius, spacing } from "../../../theme/tokens";
 
 const places = [
   { name: "L’appartement", detail: "Dîners et soirées improvisées", mark: "01", tint: colors.peach, slug: "appartement" },
@@ -23,6 +24,7 @@ const characters = [
 export default function NeighbourhoodScreen() {
   return (
     <ScreenShell eyebrow="Votre quartier" title="The neighbourhood" subtitle="A few familiar places. A lot can happen here.">
+      <WorldSubnav active="neighbourhood" />
       <View style={styles.hero}>
         <Text style={styles.heroLabel}>LYON · FRANCE</Text>
         <Text style={styles.heroTitle}>A slower kind of city life.</Text>

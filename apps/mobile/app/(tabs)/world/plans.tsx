@@ -1,10 +1,12 @@
 import { StyleSheet, Text, View } from "react-native";
-import { ScreenShell } from "../../components/ScreenShell";
-import { colors, radius, spacing } from "../../theme/tokens";
+import { ScreenShell } from "../../../components/ScreenShell";
+import { WorldSubnav } from "../../../components/WorldSubnav";
+import { colors, radius, spacing } from "../../../theme/tokens";
 
 export default function PlansScreen() {
   return (
     <ScreenShell eyebrow="The social calendar" title="Plans" subtitle="The little things everyone is trying to organize.">
+      <WorldSubnav active="plans" />
       <View style={styles.featured}>
         <View style={styles.date}>
           <Text style={styles.dateDay}>19</Text>

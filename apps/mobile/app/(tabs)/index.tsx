@@ -48,7 +48,7 @@ export default function InboxScreen() {
       title="Messages"
       subtitle="Your people, your conversations."
     >
-      <Link href="/plans" asChild>
+      <Link href="/world/plans" asChild>
         <Pressable style={({ pressed }) => [styles.worldCard, pressed && styles.pressed]}>
           <View style={styles.worldCardTop}>
             <Text style={styles.cardEyebrow}>LA VIE DU QUARTIER</Text>
