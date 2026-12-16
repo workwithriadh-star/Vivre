@@ -48,29 +48,32 @@ export function WorldSubnav({ active }: WorldSubnavProps) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    padding: 4,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surface,
-    gap: 4,
+    flexDirection: "row",
+    padding: 0,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
+    gap: 22,
   },
   tab: {
     flex: 1,
-    minHeight: 40,
+    minHeight: 42,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: spacing.sm,
-    borderRadius: radius.pill,
+    borderRadius: 0,
   },
   activeTab: {
-    backgroundColor: colors.forest,
+    backgroundColor: "transparent",
+    borderBottomWidth: 2,
+    borderBottomColor: colors.forest,
   },
   label: {
     color: colors.secondary,
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "600",
   },
   activeLabel: {
-    color: "#FFFFFF",
+    color: colors.forest,
   },
   pressed: {
     opacity: 0.75,
