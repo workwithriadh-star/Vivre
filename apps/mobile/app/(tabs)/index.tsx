@@ -123,7 +123,6 @@ export default function InboxScreen() {
                     color={conversation.avatarColor}
                     size={50}
                   />
-                  {conversation.kind === "direct" ? <View style={styles.avatarOnline} /> : null}
                 </View>
                 <View style={styles.conversationBody}>
                   <View style={styles.nameRow}>
@@ -242,17 +241,6 @@ const styles = StyleSheet.create({
   lastConversation: { borderBottomWidth: 0 },
   pressedRow: { opacity: 0.65 },
   avatarWrap: { width: 50, height: 50, position: "relative" },
-  avatarOnline: {
-    position: "absolute",
-    width: 10,
-    height: 10,
-    right: 0,
-    bottom: 0,
-    borderRadius: 5,
-    backgroundColor: "#6B9A70",
-    borderWidth: 2,
-    borderColor: colors.surface,
-  },
   conversationBody: { flex: 1, gap: 6 },
   nameRow: {
     flexDirection: "row",
