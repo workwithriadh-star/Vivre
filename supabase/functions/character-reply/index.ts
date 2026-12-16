@@ -404,7 +404,6 @@ Deno.serve(async (req: Request) => {
         state: "failed",
         message_id: messageId,
       });
-      const limited = aiResponse.status === 429 || aiResponse.status === 503;
       return;
     }
 
