@@ -23,6 +23,7 @@ export type Message = {
   senderType: "character" | "user" | "system";
   text: string;
   createdAt: string;
+  mood?: string;
 };
 
 export type Conversation = {
@@ -350,8 +351,11 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
         } | null;
 
         if (result?.status === "accepted" || result?.status === "processing") {
-          // The Edge Function continues in the background. Realtime status events
-          // clear this pending state when the character finishes or stays silent.
+          // Realtime clears the indicator. This is a last-resort guard if a
+          // transient status event is lost on a mobile connection.
+          setTimeout(() => {
+            dispatch({ type: "reply_done", conversationId, messageId });
+          }, 90000);
           return;
         }
 
