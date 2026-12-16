@@ -48,7 +48,6 @@ export function WorldSubnav({ active }: WorldSubnavProps) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    flexDirection: "row",
     padding: 0,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.line,
