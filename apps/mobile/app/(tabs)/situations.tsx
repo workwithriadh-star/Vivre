@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { ScreenShell } from "../../components/ScreenShell";
-import { colors, radius, spacing } from "../../theme/tokens";
+import { colors, spacing } from "../../theme/tokens";
 
 export default function SituationsScreen() {
   return (
