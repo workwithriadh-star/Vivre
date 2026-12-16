@@ -43,17 +43,17 @@ export default function FrenchScreen() {
 }
 
 const styles = StyleSheet.create({
-  profileCard: { padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.lavender, gap: 10 },
+  profileCard: { paddingVertical: spacing.sm, paddingHorizontal: 0, backgroundColor: "transparent", gap: 12 },
   profileEyebrow: { color: colors.forest, letterSpacing: 1.1, fontWeight: "700", fontSize: 10 },
-  level: { color: colors.ink, fontWeight: "700", fontSize: 23, lineHeight: 29 },
+  level: { color: colors.ink, fontFamily: "Georgia", fontWeight: "400", fontSize: 27, lineHeight: 33 },
   profileBody: { color: colors.secondary, lineHeight: 21, fontSize: 13 },
   sectionTitle: { color: colors.ink, fontWeight: "700", fontSize: 18 },
-  skillList: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: spacing.lg },
+  skillList: { backgroundColor: "transparent", paddingHorizontal: 0 },
   skillRow: { minHeight: 57, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, gap: spacing.sm },
   skillLabel: { color: colors.ink, fontSize: 13, fontWeight: "600" },
   skillValue: { color: colors.forest, fontSize: 12, fontWeight: "700" },
-  tipCard: { backgroundColor: colors.forest, padding: spacing.lg, borderRadius: radius.lg, gap: 9 },
-  tipEyebrow: { color: colors.lime, fontWeight: "700", letterSpacing: 1.2, fontSize: 10 },
-  tipText: { color: "#FFFFFF", fontWeight: "600", fontSize: 16, lineHeight: 23 },
+  tipCard: { backgroundColor: "transparent", paddingVertical: spacing.lg, paddingHorizontal: 0, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, gap: 9 },
+  tipEyebrow: { color: colors.forest, fontWeight: "700", letterSpacing: 1.2, fontSize: 10 },
+  tipText: { color: colors.ink, fontFamily: "Georgia", fontWeight: "400", fontSize: 19, lineHeight: 27 },
   note: { color: colors.muted, fontSize: 11, lineHeight: 17 },
 });
