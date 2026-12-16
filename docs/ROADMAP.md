@@ -44,13 +44,13 @@ This roadmap is ordered by system dependencies and product value, not by a promi
 - [x] Add initial character definitions and conversation seeding.
 - [x] Add private conversation Broadcast authorization policy.
 - [x] Provision the dedicated VIVRE Supabase project in Primary.
-- [x] Apply all five versioned database migrations to the dedicated project.
+- [x] Apply all eight versioned database migrations to the dedicated project.
 - [x] Verify structural RLS policies, RPC privileges, message trigger and migration history.
 - [ ] Verify cross-user isolation with two test accounts.
 - [ ] Verify Auth session persistence on iOS and Android.
 - [ ] Add audit and operational logging.
 
-**Backend status (16 Dec 2026):** Dedicated project cgqpatfmfrrdzmdtafui is ACTIVE_HEALTHY in Frankfurt (eu-central-1) under Primary. All five migrations are applied. Seven public tables have RLS enabled; five character definitions are seeded; private conversation Broadcast authorization and the message trigger are active. The internal character-turn ledger has RLS enabled with no direct client access. The privileged world initializer is stored in app_private behind an authenticated, invoker-mode public RPC. Structural checks confirm anon cannot execute it. Two-account isolation and real-device end-to-end tests remain pending.
+**Backend status (16 Dec 2026):** Dedicated project cgqpatfmfrrdzmdtafui is ACTIVE_HEALTHY in Frankfurt (eu-central-1) under Primary. All eight migrations are applied. Seven public tables have RLS enabled; five character definitions are seeded; private conversation Broadcast authorization and the message trigger are active. The internal character-turn ledger has RLS enabled with no direct client access. The privileged world initializer is stored in app_private behind an authenticated, invoker-mode public RPC. Structural checks confirm anon cannot execute it. Two-account isolation and real-device end-to-end tests remain pending.
 
 ## 3. Social conversation foundation
 
