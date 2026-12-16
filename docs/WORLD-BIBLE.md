@@ -2,15 +2,47 @@
 
 **Canon status:** Initial world baseline  
 **Setting:** Contemporary Lyon, France  
-**Scope:** The first neighbourhood and its recurring locations
+**Scope:** The first shared social setting, recurring locations and character routines
 
-## The neighbourhood
+## Purpose of the world
 
-VIVRE begins in a fictional, walkable neighbourhood on the eastern side of central Lyon. It borrows the texture of the city without claiming that the fictional streets or businesses are real. The atmosphere is lived-in rather than tourist-facing: apartment courtyards, independent shops, cafés with regulars, a small market, a shared workspace and a public square.
+The world exists to give the French-learning experience social context. It gives characters places to go, people to meet, things to do, events to discuss and reasons to contact the user.
 
-The neighbourhood should feel close enough that people plausibly run into one another, but large enough for separate routines. Characters have jobs, homes, errands and social circles beyond the user's immediate view.
+It is not a city-management game or a simulation the user must operate. The user-facing experience is conversations, discovery, invitations, activities and plans. Background schedules and world-state changes should remain backstage unless they create something meaningful for the user.
+
+The world should feel coherent and lived-in without simulating every unseen minute. Use bounded, authored developments rather than unlimited autonomous activity.
+
+## The setting
+
+VIVRE begins in a fictional, walkable neighbourhood on the eastern side of central Lyon. It borrows the texture of the city without claiming that fictional streets or businesses are real. The atmosphere is lived-in rather than tourist-facing: apartment courtyards, independent shops, cafés with regulars, a small market, a shared workspace and a public square.
+
+The setting is shared context for the recurring cast. Characters have jobs, homes, errands, interests and social circles beyond the user's immediate view.
 
 **Tone:** contemporary, warm but not sentimental, socially observant, occasionally chaotic. Ordinary life is the main source of stories.
+
+## User-facing discovery
+
+### Neighbourhood
+
+A simple visual map of locations. It helps users discover:
+- Places and their atmosphere.
+- Activities associated with places.
+- Events taking place there.
+- Characters associated with or currently attending those places.
+- Opportunities to participate.
+
+The map is a discovery and navigation surface, not a movement simulator. Users do not manage character schedules or location state.
+
+### Plans
+
+A social calendar that can show:
+- Upcoming dinners and group outings.
+- Invitations and responses.
+- Personal commitments relevant to the social circle.
+- Events the user has joined.
+- Outcomes and relevant developments from events that happened while the user was away.
+
+The calendar presents understandable social information. Internal event transitions, scheduling and background processing are implementation details.
 
 ## Geography and canon rules
 
@@ -21,6 +53,7 @@ The neighbourhood should feel close enough that people plausibly run into one an
 - New permanent locations require a clear purpose and a connection to existing characters or events.
 - The world progresses in bounded, authored beats. It does not simulate every unseen minute.
 - No absence penalty. A user returning after time away receives a clear, non-guilt-based catch-up.
+- A character shown as currently associated with or attending a place must be supported by world/event state, not a static assumption that they are always there.
 
 ## Canonical locations
 
@@ -88,3 +121,4 @@ Do not show a character as available just because the user opens a screen. Prese
 4. Characters may disagree about a place, dislike it or simply not care.
 5. Avoid generic claims that every location is magical, cozy or beloved by everyone.
 6. New businesses, residents and landmarks must be added to this bible before becoming recurring canon.
+7. World-building exists to create believable social and language-learning opportunities, not to expose internal simulation mechanics.
