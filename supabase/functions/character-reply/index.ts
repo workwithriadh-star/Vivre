@@ -93,8 +93,11 @@ async function broadcastCharacterStatus(
       });
     });
     await channel.send({ type: "broadcast", event: "character_status", payload });
+  } catch (error) {
+    // Presence is helpful, but a temporary Realtime outage must never prevent a reply.
+    console.warn("Character status broadcast failed:", error instanceof Error ? error.message : "unknown_error");
   } finally {
-    await admin.removeChannel(channel);
+    try { await admin.removeChannel(channel); } catch { /* Best-effort channel cleanup. */ }
   }
 }
 
@@ -397,8 +400,12 @@ Deno.serve(async (req: Request) => {
       const errorCode = "cloudflare_http_" + aiResponse.status;
       await markFailed(supabase, messageId, errorCode);
       console.error("Cloudflare Workers AI generation failed:", aiResponse.status);
+      await broadcastCharacterStatus(supabaseUrl, conversationId, {
+        state: "failed",
+        message_id: messageId,
+      });
       const limited = aiResponse.status === 429 || aiResponse.status === 503;
-      return jsonResponse(
+      return;
         { error: limited ? "workers_ai_daily_limit_or_capacity" : "character_generation_unavailable" },
         limited ? 503 : 502,
       );
