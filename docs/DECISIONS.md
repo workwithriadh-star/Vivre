@@ -14,9 +14,9 @@ This file records decisions that affect product and technical direction. Amend a
 ## ADR-002: Hybrid visual identity
 
 **Status:** Accepted  
-**Decision:** Use a familiar, compact messaging interface alongside richer, cinematic world and event screens.
+**Decision:** Use a familiar, compact messaging interface alongside richer visual discovery and event screens.
 
-**Reasoning:** Messaging must be fast and recognizable; the neighbourhood and events need atmosphere and a sense of place.
+**Reasoning:** Messaging must be fast and recognizable; Neighbourhood and Plans should make the social world tangible and easy to explore.
 
 **Consequences:** Two visual presentation modes share one design system and navigation model.
 
@@ -29,14 +29,14 @@ This file records decisions that affect product and technical direction. Amend a
 
 **Consequences:** Install Expo-managed native packages with the Expo installer, keep the lockfile, and run Expo Doctor after changes.
 
-## ADR-004: Modular monolith before microservices
+## ADR-004: Use the existing Supabase backend for the MLP
 
 **Status:** Accepted  
-**Decision:** Keep domain modules in one TypeScript backend, with a separate worker process.
+**Decision:** Use Supabase Auth, PostgreSQL, RLS, Realtime and Edge Functions as the current backend. Do not introduce a separate Fastify API or Node worker unless a demonstrated requirement justifies it.
 
-**Reasoning:** The product has multiple domains, but the team is very small. Clear module boundaries provide maintainability without distributed-system overhead.
+**Reasoning:** The team is small and the current Supabase implementation already supports authentication, persistence, protected functions and realtime messaging. A second backend would add operational work before it adds user value.
 
-**Consequences:** Modules must enforce ownership and API boundaries. Extract services only when a real need appears.
+**Consequences:** Keep domain logic modular within the existing backend. Durable background processing is still required before the product relies on unattended event progression. Evaluate the simplest reliable queue/worker option when implementing that capability.
 
 ## ADR-005: PostgreSQL as source of truth
 
@@ -74,14 +74,14 @@ This file records decisions that affect product and technical direction. Amend a
 
 **Consequences:** Learning observations are linked to source messages and delivered independently.
 
-## ADR-009: Event-driven world simulation
+## ADR-009: Event-driven, bounded world progression
 
 **Status:** Accepted  
 **Decision:** Use authored event templates, scheduled progression and bounded AI improvisation rather than continuous autonomous simulation.
 
-**Reasoning:** This improves consistency, cost control and recoverability while preserving a feeling of a living world.
+**Reasoning:** This improves consistency, cost control and recoverability while preserving a feeling of a living social world.
 
-**Consequences:** Event state transitions are explicit and idempotent. No absence penalties.
+**Consequences:** Event state transitions are explicit and idempotent. No absence penalties. Background activity exists to create believable conversations and opportunities, not to expose simulation mechanics to the user.
 
 ## ADR-010: Replaceable AI providers
 
@@ -100,3 +100,21 @@ This file records decisions that affect product and technical direction. Amend a
 **Reasoning:** Natural spoken interaction is central to the product promise.
 
 **Consequences:** Audio permissions, latency, secure temporary credentials, call state, transcript handling and user controls must be designed deliberately.
+
+## ADR-012: Neighbourhood and Plans are user-facing social surfaces
+
+**Status:** Accepted  
+**Decision:** Neighbourhood is a lightweight visual discovery map for places, activities, events, associated characters and opportunities to participate. Plans is a social calendar for invitations, upcoming events, commitments, joined activities and relevant outcomes.
+
+**Reasoning:** The user should experience a coherent social world without having to operate or understand its simulation.
+
+**Consequences:** Character schedules, background progression and event state remain implementation details. Do not build management dashboards or a movement simulator. User-facing information must reflect persisted world state rather than static claims of live presence.
+
+## ADR-013: Learning happens through meaningful social challenge
+
+**Status:** Accepted  
+**Decision:** Characters should naturally expose users to varied subjects and challenge them to explain, react, compare, argue, tell stories and express opinions. Language assistance and feedback remain contextual and should not interrupt ordinary conversation.
+
+**Reasoning:** The product's goal is spontaneous, natural communication, not completion of disconnected exercises.
+
+**Consequences:** Dialogue quality must be evaluated for conversational variety, appropriate challenge, natural French and continuity, in addition to grammatical correctness. Adaptive difficulty is a future capability and must not be claimed before it is implemented.
