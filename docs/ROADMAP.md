@@ -1,6 +1,6 @@
 # VIVRE Development Roadmap
 
-This roadmap is ordered by system dependencies and product value, not by a promise of dates. We are building the full Minimum Lovable Product in complete, production-minded slices.
+This roadmap is ordered by system dependencies and product value, not by a promise of dates. We are building the full Minimum Lovable Product in connected, production-minded slices.
 
 ## 0. Product foundation
 
@@ -10,9 +10,10 @@ This roadmap is ordered by system dependencies and product value, not by a promi
 - [x] Record product direction.
 - [x] Record architecture baseline.
 - [x] Record architecture decisions.
-- [x] Complete character bible.
-- [x] Complete world and location bible v1 (`docs/WORLD-BIBLE.md`).
-- [ ] Complete event and narrative bible.
+- [x] Complete character bible v1.
+- [x] Complete world and location bible v1 (docs/WORLD-BIBLE.md).
+- [ ] Define event lifecycle and narrative rules (docs/EVENT-SYSTEM.md).
+- [ ] Decide how the user first joins the existing social circle.
 - [ ] Agree final visual design system.
 - [ ] Confirm app-store developer accounts and identifiers.
 
@@ -24,11 +25,11 @@ This roadmap is ordered by system dependencies and product value, not by a promi
 - [x] Set up Expo Router and four primary tabs.
 - [x] Establish initial design tokens.
 - [x] Add Inbox, Neighbourhood, Plans and Language screens.
-- [x] Add individual and group conversation route.
+- [x] Add individual and group conversation routes.
 - [x] Add conversation composer and local preview state.
 - [x] Add environment variable template.
-- [ ] Install dependencies and commit pnpm lockfile.
-- [ ] Run Expo Doctor and TypeScript checks.
+- [x] Install dependencies and commit pnpm lockfile.
+- [ ] Run Expo Doctor and TypeScript checks after the latest location-screen changes.
 - [ ] Configure Expo development builds.
 - [ ] Test on at least one iOS and one Android device.
 
@@ -38,80 +39,76 @@ This roadmap is ordered by system dependencies and product value, not by a promi
 
 - [x] Add Supabase client with secure mobile session storage.
 - [x] Add email/password sign-in and sign-up screens.
-- [x] Add initial Postgres schema and RLS migration file.
+- [x] Add initial Postgres schema and RLS migration files.
 - [x] Add idempotent per-user world initialization function.
 - [x] Add initial character definitions and conversation seeding.
 - [x] Add private conversation Broadcast authorization policy.
-- [x] Choose Primary and provision the dedicated VIVRE Supabase project.
-- [ ] Initialize and link the Supabase CLI configuration.
+- [x] Provision the dedicated VIVRE Supabase project in Primary.
 - [x] Apply all five versioned database migrations to the dedicated project.
 - [x] Verify structural RLS policies, RPC privileges, message trigger and migration history.
 - [ ] Verify cross-user isolation with two test accounts.
 - [ ] Verify Auth session persistence on iOS and Android.
 - [ ] Add audit and operational logging.
 
-**Live backend status (15 Dec 2026):** Dedicated project `cgqpatfmfrrdzmdtafui` is `ACTIVE_HEALTHY` in Frankfurt (`eu-central-1`) under Primary. All five migrations are applied and their filenames match the remote migration history. Seven public tables have RLS enabled; five character definitions are seeded; private conversation Broadcast authorization and the message trigger are active. The internal character-turn ledger also has RLS enabled with no direct client access. The privileged world initializer is stored in `app_private` behind an authenticated, invoker-mode public RPC. Structural checks confirm `anon` cannot execute it. Two-account isolation and real-device end-to-end tests are still pending. The mobile environment template contains the project URL and publishable key; copy it to `apps/mobile/.env` to connect a local build.
+**Backend status (16 Dec 2026):** Dedicated project cgqpatfmfrrdzmdtafui is ACTIVE_HEALTHY in Frankfurt (eu-central-1) under Primary. All five migrations are applied. Seven public tables have RLS enabled; five character definitions are seeded; private conversation Broadcast authorization and the message trigger are active. The internal character-turn ledger has RLS enabled with no direct client access. The privileged world initializer is stored in app_private behind an authenticated, invoker-mode public RPC. Structural checks confirm anon cannot execute it. Two-account isolation and real-device end-to-end tests remain pending.
 
-## 3. Social foundation
+## 3. Social conversation foundation
 
-**Goal:** Build a messaging product people enjoy using.
+**Goal:** Make French conversations feel natural, reliable and worth returning to.
 
 - [x] Inbox and conversation list UI.
 - [x] Individual and group conversation UI.
-- [x] Local message composition and preview state.
 - [x] Supabase conversation repository.
-- [x] Durable message insert path in the mobile repository.
+- [x] Persist user messages before requesting character replies.
 - [x] Private Realtime subscription path.
-- [ ] Connect a local app build using `apps/mobile/.env` and verify it against the dedicated project.
-- [ ] Verify message persistence across app restarts.
-- [ ] Verify realtime delivery and reconnect recovery.
+- [x] Authenticated character-reply Edge Function deployed.
+- [x] Cloudflare Workers AI secrets configured server-side.
+- [x] Verify first live direct conversation and mandatory character reply.
+- [x] Add an idempotent character-turn ledger, bounded attempts and per-user rate limiting.
+- [x] Add character typing/status broadcasts and reply delivery UI.
+- [ ] Verify persistence across app restarts and reconnect recovery.
+- [ ] Verify duplicate suppression and Realtime delivery end to end.
+- [ ] Verify group conversation behaviour.
 - [ ] Add robust read receipts and unread state.
 - [ ] Add message pagination and attachment handling.
-- [x] Build and deploy the authenticated character-reply Edge Function.
-- [x] Add an idempotent character-turn ledger, bounded retries and per-user rate limiting.
-- [x] Invoke character replies after message persistence and add a retry state in the chat UI.
-- [ ] Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in Supabase Edge Function Secrets and run the first live dialogue test.
-- [ ] Verify generated replies, duplicate suppression and Realtime delivery end to end.
 
-## 4. Relationships, memory and world
+**Current dialogue boundary:** Direct conversations require one character reply. Group conversations can produce one or two character replies, with silence permitted where appropriate. Long-term memory writing, event-triggered dialogue and durable job recovery are not yet complete.
 
-**Goal:** Give conversations continuity and consequence.
+## 4. World, relationships and events
 
-- [ ] Complete the character bible, definitions and schedules.
-- [ ] User-character relationship state.
-- [ ] Character-character relationship state.
-- [ ] Structured memory model.
-- [ ] Relevant memory retrieval.
-- [ ] Event definitions and instances.
-- [ ] Event decisions and state transitions.
-- [ ] Background worker and durable jobs.
-- [ ] Catch-up summaries.
+**Goal:** Make the social world coherent behind the user-facing experience.
 
-## 5. Neighbourhood and plans
+- [x] Define the initial fictional setting and five recurring locations.
+- [x] Add basic static place detail screens.
+- [ ] Design the event lifecycle: proposal, invitation, response, participation, outcome and follow-up.
+- [ ] Define which events are user-visible and how they appear in Plans.
+- [ ] Define how place, activity, event and character context connect.
+- [ ] Implement persistent user-character relationship state.
+- [ ] Implement character-character relationship state.
+- [ ] Implement structured memory and relevant retrieval.
+- [ ] Implement durable background jobs, retries and recovery before relying on autonomous progression.
+- [ ] Implement bounded world progression and catch-up summaries.
+- [ ] Connect Neighbourhood discovery to real event and character state.
+- [ ] Connect Plans to persisted invitations, commitments and outcomes.
 
-**Goal:** Make the fictional community tangible.
+**Important:** Neighbourhood and Plans are user-facing discovery and social-calendar surfaces. The simulation, character schedules and event transitions operate behind the scenes. Do not turn these tabs into world-management dashboards.
 
-- [ ] Neighbourhood map and location pages.
-- [ ] Location-linked conversations.
-- [ ] Event invitations.
-- [ ] Plans calendar and statuses.
-- [ ] Connected storyline content.
-- [ ] Visual event and character experiences.
+## 5. French learning intelligence
 
-## 6. Language intelligence
+**Goal:** Make social participation produce measurable language growth without breaking immersion.
 
-**Goal:** Turn communication into measurable language growth.
+- [ ] Define the user language profile and initial level.
+- [ ] Track communication observations with source-message references.
+- [ ] Identify recurring grammar and vocabulary gaps.
+- [ ] Evaluate naturalness, register and conversational appropriateness.
+- [ ] Adapt question complexity and conversational challenge to demonstrated ability.
+- [ ] Add optional contextual hints and useful expressions.
+- [ ] Add read-aloud practice for pronunciation, rhythm and intonation.
+- [ ] Add saved expressions and spaced reinforcement.
+- [ ] Add comparable speaking and communication assessments.
+- [ ] Design feedback presentation so it does not interrupt ordinary conversation.
 
-- [ ] Language profile.
-- [ ] Message analysis.
-- [ ] Grammar and vocabulary observations.
-- [ ] Naturalness and register feedback.
-- [ ] Assistance ladder.
-- [ ] Saved expressions.
-- [ ] Reinforcement opportunities.
-- [ ] Comparable speaking and communication assessments.
-
-## 7. Voice experience
+## 6. Voice experience
 
 **Goal:** Make spoken communication natural and dependable.
 
@@ -125,7 +122,7 @@ This roadmap is ordered by system dependencies and product value, not by a promi
 - [ ] Call summaries and learning observations.
 - [ ] Voice privacy and retention controls.
 
-## 8. Full product systems
+## 7. Full product systems
 
 **Goal:** Complete the MLP experience.
 
@@ -138,16 +135,16 @@ This roadmap is ordered by system dependencies and product value, not by a promi
 - [ ] Accessibility and localization checks.
 - [ ] App Store and Google Play release preparation.
 
-## 9. Quality and launch
+## 8. Quality and launch
 
-**Goal:** Validate that VIVRE is both lovable and educational.
+**Goal:** Validate that VIVRE is both socially engaging and educational.
 
 - [ ] Character consistency evaluation.
 - [ ] Group conversation evaluation.
 - [ ] Memory and event continuity evaluation.
-- [ ] French naturalness evaluation.
+- [ ] French naturalness and challenge-quality evaluation.
 - [ ] Audio and latency evaluation.
-- [ ] Security review.
+- [ ] Security review and two-account isolation tests.
 - [ ] iOS and Android end-to-end testing.
 - [ ] Closed beta.
 - [ ] Learning outcome evaluation.
