@@ -5,32 +5,257 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { CharacterAvatar } from "../../components/CharacterAvatar";
 import { getConversationPreview, getConversationTime, useConversations } from "../../features/conversations/ConversationProvider";
 import { colors } from "../../theme/tokens";
+
 export default function InboxScreen() {
- const { conversations, isLoading, isRemote, error, refresh } = useConversations();
- const [search, setSearch] = useState("");
- const filteredConversations = useMemo(() => { const query = search.trim().toLocaleLowerCase("fr"); if (!query) return conversations; return conversations.filter(c => (c.title+" "+c.subtitle+" "+getConversationPreview(c)).toLocaleLowerCase("fr").includes(query)); }, [conversations, search]);
- const unreadCount = conversations.reduce((total,c) => total+c.unreadCount,0);
- return <SafeAreaView style={styles.safeArea} edges={["top"]}><ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-  <View style={styles.header}><View style={styles.headerTop}><Text style={styles.eyebrow}>VIVRE · VOTRE MONDE</Text><View style={styles.headerBadge}><View style={styles.headerBadgeDot}/><Text style={styles.headerBadgeText}>{unreadCount ? `${unreadCount} nouveaux` : "À jour"}</Text></View></View><Text style={styles.title}>Discussions</Text><Text style={styles.subtitle}>Les conversations continuent ici.</Text></View>
-  <View style={styles.searchBox}><Text style={styles.searchGlyph}>⌕</Text><TextInput value={search} onChangeText={setSearch} placeholder="Rechercher une personne..." placeholderTextColor={colors.muted} clearButtonMode="while-editing" returnKeyType="search" style={styles.searchInput} accessibilityLabel="Rechercher une conversation"/></View>
-  <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Messages</Text><Text style={styles.sectionMeta}>{filteredConversations.length} conversations</Text></View>
-  {isLoading ? <View style={styles.statusState}><ActivityIndicator color={colors.forest}/><Text style={styles.statusText}>On retrouve vos conversations...</Text></View> : error ? <View style={styles.errorState}><Text style={styles.errorTitle}>Le quartier est momentanément inaccessible.</Text><Text style={styles.errorText}>{error}</Text><Pressable onPress={() => void refresh()} style={styles.retryButton}><Text style={styles.retryText}>Réessayer</Text></Pressable></View> : <View style={styles.list}>{filteredConversations.map(c => { const unread=c.unreadCount>0; const camille=c.title.toLocaleLowerCase("fr")==="camille"; return <Link key={c.id} href={{pathname:"/conversation/[id]",params:{id:c.id}}} asChild><Pressable accessibilityRole="button" accessibilityLabel={"Ouvrir la conversation "+c.title} style={({pressed})=>[styles.conversation,pressed&&styles.pressedRow]}><View style={styles.avatarWrap}><CharacterAvatar name={c.title} initials={c.initials} color={c.avatarColor} size={60}/>{camille?<View style={styles.onlineDot}/>:null}</View><View style={styles.conversationBody}><View style={styles.nameRow}><Text numberOfLines={1} style={[styles.name,unread&&styles.nameUnread]}>{c.title}</Text><Text style={[styles.time,unread&&styles.timeUnread]}>{getConversationTime(c)}</Text></View><View style={styles.previewRow}><Text numberOfLines={2} style={[styles.preview,unread&&styles.previewUnread]}>{getConversationPreview(c)}</Text>{unread?<View style={styles.unreadBadge}><Text style={styles.unreadCount}>{c.unreadCount}</Text></View>:null}</View>{c.kind==="group"?<Text style={styles.groupLabel}>{c.subtitle}</Text>:null}</View></Pressable></Link>; })}{filteredConversations.length===0?<View style={styles.emptyState}><Text style={styles.emptyTitle}>{search?"Aucune conversation trouvée":"Tout est calme pour le moment"}</Text><Text style={styles.emptyText}>{search?"Essayez un autre nom ou un autre mot.":"Les conversations apparaîtront ici."}</Text></View>:null}</View>}
-  <Link href="/world/plans" asChild><Pressable accessibilityRole="link" style={styles.worldLink}><View style={styles.worldLinkIcon}><Text style={styles.worldLinkGlyph}>✦</Text></View><View style={styles.worldLinkCopy}><Text style={styles.worldLinkTitle}>La vie du quartier</Text><Text style={styles.worldLinkSubtitle}>Vos plans et invitations</Text></View><Text style={styles.worldLinkArrow}>↗</Text></Pressable></Link>
-  <Text style={styles.footerNote}>{isRemote?"Vos conversations sont synchronisées avec votre monde VIVRE.":"Mode aperçu · Les messages seront réinitialisés à la fermeture de l’application."}</Text>
- </ScrollView></SafeAreaView>;
+  const { conversations, isLoading, isRemote, error, refresh } = useConversations();
+  const [search, setSearch] = useState("");
+
+  const filteredConversations = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase("fr");
+    if (!query) return conversations;
+    return conversations.filter((conversation) =>
+      (conversation.title + " " + conversation.subtitle + " " + getConversationPreview(conversation))
+        .toLocaleLowerCase("fr")
+        .includes(query),
+    );
+  }, [conversations, search]);
+
+  const unreadCount = conversations.reduce((total, conversation) => total + conversation.unreadCount, 0);
+
+  return (
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.header}>
+          <Text style={styles.title}>Messages</Text>
+          <Text style={styles.headerMeta}>
+            {conversations.length} conversation{conversations.length === 1 ? "" : "s"}
+          </Text>
+        </View>
+
+        <View style={styles.searchBox}>
+          <Text style={styles.searchGlyph}>⌕</Text>
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Rechercher une conversation..."
+            placeholderTextColor={colors.muted}
+            clearButtonMode="while-editing"
+            returnKeyType="search"
+            style={styles.searchInput}
+            accessibilityLabel="Rechercher une conversation"
+          />
+        </View>
+
+        {isLoading ? (
+          <View style={styles.statusState}>
+            <ActivityIndicator color={colors.forest} />
+            <Text style={styles.statusText}>On retrouve vos conversations...</Text>
+          </View>
+        ) : error ? (
+          <View style={styles.errorState}>
+            <Text style={styles.errorTitle}>Le quartier est momentanément inaccessible.</Text>
+            <Text style={styles.errorText}>{error}</Text>
+            <Pressable onPress={() => void refresh()} style={styles.retryButton}>
+              <Text style={styles.retryText}>Réessayer</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.list}>
+            {filteredConversations.map((conversation) => {
+              const unread = conversation.unreadCount > 0;
+              const isCamille = conversation.title.toLocaleLowerCase("fr") === "camille";
+
+              return (
+                <Link
+                  key={conversation.id}
+                  href={{ pathname: "/conversation/[id]", params: { id: conversation.id } }}
+                  asChild
+                >
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={"Ouvrir la conversation " + conversation.title}
+                    style={({ pressed }) => [styles.conversation, pressed && styles.pressedRow]}
+                  >
+                    <View style={styles.avatarWrap}>
+                      <CharacterAvatar
+                        name={conversation.title}
+                        initials={conversation.initials}
+                        color={conversation.avatarColor}
+                        size={48}
+                      />
+                      {isCamille ? <View style={styles.onlineDot} /> : null}
+                    </View>
+
+                    <View style={styles.conversationBody}>
+                      <View style={styles.nameRow}>
+                        <Text numberOfLines={1} style={[styles.name, unread && styles.nameUnread]}>
+                          {conversation.title}
+                        </Text>
+                        <Text style={[styles.time, unread && styles.timeUnread]}>
+                          {getConversationTime(conversation)}
+                        </Text>
+                      </View>
+
+                      <View style={styles.previewRow}>
+                        <Text numberOfLines={1} style={[styles.preview, unread && styles.previewUnread]}>
+                          {getConversationPreview(conversation)}
+                        </Text>
+                        {unread ? (
+                          <View style={styles.unreadBadge}>
+                            <Text style={styles.unreadCount}>{conversation.unreadCount}</Text>
+                          </View>
+                        ) : null}
+                      </View>
+
+                      {conversation.kind === "group" ? (
+                        <Text numberOfLines={1} style={styles.groupLabel}>
+                          {conversation.subtitle}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </Pressable>
+                </Link>
+              );
+            })}
+
+            {filteredConversations.length === 0 ? (
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyTitle}>
+                  {search ? "Aucune conversation trouvée" : "Tout est calme pour le moment"}
+                </Text>
+                <Text style={styles.emptyText}>
+                  {search
+                    ? "Essayez un autre nom ou un autre mot."
+                    : "Les conversations apparaîtront ici."}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        )}
+
+        <Link href="/world/plans" asChild>
+          <Pressable accessibilityRole="link" style={styles.worldLink}>
+            <View style={styles.worldLinkIcon}>
+              <Text style={styles.worldLinkGlyph}>✦</Text>
+            </View>
+            <View style={styles.worldLinkCopy}>
+              <Text style={styles.worldLinkTitle}>La vie du quartier</Text>
+              <Text style={styles.worldLinkSubtitle}>Vos plans et invitations</Text>
+            </View>
+            <Text style={styles.worldLinkArrow}>↗</Text>
+          </Pressable>
+        </Link>
+
+        <Text style={styles.footerNote}>
+          {isRemote
+            ? "Vos conversations sont synchronisées avec votre monde VIVRE."
+            : "Mode aperçu · Les messages seront réinitialisés à la fermeture de l’application."}
+        </Text>
+        {unreadCount > 0 ? <Text accessibilityLabel={unreadCount + " messages non lus"} style={styles.srOnly} /> : null}
+      </ScrollView>
+    </SafeAreaView>
+  );
 }
-const styles=StyleSheet.create({
- safeArea:{flex:1,backgroundColor:"#FBF8FC"},content:{paddingHorizontal:20,paddingTop:12,paddingBottom:34,gap:19},
- header:{gap:5,paddingTop:4,paddingBottom:2},headerTop:{flexDirection:"row",alignItems:"center",justifyContent:"space-between"},eyebrow:{color:"#8A8196",fontSize:10,fontWeight:"800",letterSpacing:1.5},
- headerBadge:{flexDirection:"row",alignItems:"center",gap:6,backgroundColor:"#F0EBF8",borderRadius:20,paddingHorizontal:10,paddingVertical:6},headerBadgeDot:{width:6,height:6,borderRadius:3,backgroundColor:"#6049C8"},headerBadgeText:{color:"#6049C8",fontSize:10,fontWeight:"700"},
- title:{color:"#211C35",fontSize:34,lineHeight:40,fontWeight:"800",letterSpacing:-1.1},subtitle:{color:"#81798D",fontSize:13,lineHeight:19},
- searchBox:{minHeight:48,flexDirection:"row",alignItems:"center",gap:10,paddingHorizontal:16,borderRadius:24,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#EAE4EF"},searchGlyph:{color:"#777184",fontSize:23,lineHeight:26},searchInput:{flex:1,color:"#211C35",fontSize:14,paddingVertical:10},
- sectionHeader:{flexDirection:"row",alignItems:"baseline",justifyContent:"space-between",marginTop:1},sectionTitle:{color:"#211C35",fontSize:17,fontWeight:"800",letterSpacing:-0.3},sectionMeta:{color:"#9A93A4",fontSize:11},
- list:{gap:0},conversation:{minHeight:92,flexDirection:"row",alignItems:"center",gap:13,paddingVertical:14,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:"#E9E3ED"},pressedRow:{opacity:0.68},
- avatarWrap:{width:60,height:60,position:"relative"},onlineDot:{position:"absolute",right:0,bottom:1,width:13,height:13,borderRadius:7,backgroundColor:"#53C779",borderWidth:2,borderColor:"#FBF8FC"},
- conversationBody:{flex:1,minWidth:0,gap:6},nameRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8},name:{color:"#211C35",fontWeight:"600",fontSize:16,flexShrink:1},nameUnread:{fontWeight:"800"},time:{color:"#A29BAB",fontSize:10},timeUnread:{color:"#6049C8",fontWeight:"700"},
- previewRow:{flexDirection:"row",alignItems:"center",gap:8},preview:{color:"#827B8E",fontSize:12,lineHeight:17,flex:1},previewUnread:{color:"#332B47",fontWeight:"600"},unreadBadge:{minWidth:21,height:21,paddingHorizontal:6,borderRadius:11,backgroundColor:"#6049C8",alignItems:"center",justifyContent:"center"},unreadCount:{color:"#FFFFFF",fontSize:10,fontWeight:"800"},groupLabel:{color:"#A29BAB",fontSize:10,lineHeight:14},
- emptyState:{alignItems:"center",paddingHorizontal:22,paddingVertical:34,gap:8},emptyTitle:{color:"#211C35",fontWeight:"700",fontSize:14,textAlign:"center"},emptyText:{color:"#827B8E",fontSize:12,textAlign:"center",lineHeight:18},
- statusState:{alignItems:"center",padding:30,gap:10},statusText:{color:"#827B8E",fontSize:12},errorState:{backgroundColor:"#FFFFFF",borderRadius:22,borderWidth:1,borderColor:"#EAE4EF",padding:18,alignItems:"center",gap:9},errorTitle:{color:"#211C35",fontSize:14,fontWeight:"700",textAlign:"center"},errorText:{color:"#827B8E",fontSize:11,lineHeight:17,textAlign:"center"},retryButton:{backgroundColor:"#6049C8",borderRadius:20,paddingHorizontal:18,paddingVertical:10,marginTop:4},retryText:{color:"#FFFFFF",fontWeight:"700",fontSize:12},pressed:{opacity:0.75},
- worldLink:{flexDirection:"row",alignItems:"center",gap:12,paddingHorizontal:14,paddingVertical:13,borderRadius:18,backgroundColor:"#F0EBF8"},worldLinkIcon:{width:32,height:32,alignItems:"center",justifyContent:"center",borderRadius:16,backgroundColor:"#E4DCF3"},worldLinkGlyph:{color:"#6049C8",fontSize:17},worldLinkCopy:{flex:1,gap:2},worldLinkTitle:{color:"#211C35",fontSize:12,fontWeight:"700"},worldLinkSubtitle:{color:"#827B8E",fontSize:10},worldLinkArrow:{color:"#6049C8",fontSize:17,fontWeight:"700"},footerNote:{color:"#A29BAB",fontSize:9,textAlign:"center",lineHeight:14}
+
+const styles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: "#FBF8FC" },
+  content: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 28, gap: 14 },
+  header: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", paddingBottom: 2 },
+  title: { color: "#211C35", fontSize: 29, lineHeight: 36, fontWeight: "800", letterSpacing: -0.8 },
+  headerMeta: { color: "#9A93A4", fontSize: 11 },
+  searchBox: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#EAE4EF",
+  },
+  searchGlyph: { color: "#777184", fontSize: 22, lineHeight: 25 },
+  searchInput: { flex: 1, color: "#211C35", fontSize: 13, paddingVertical: 8 },
+  list: { gap: 0 },
+  conversation: {
+    minHeight: 76,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#E9E3ED",
+  },
+  pressedRow: { opacity: 0.62 },
+  avatarWrap: { width: 48, height: 48, position: "relative" },
+  onlineDot: {
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: "#53C779",
+    borderWidth: 2,
+    borderColor: "#FBF8FC",
+  },
+  conversationBody: { flex: 1, minWidth: 0, gap: 4 },
+  nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  name: { color: "#211C35", fontWeight: "600", fontSize: 15, flex: 1 },
+  nameUnread: { fontWeight: "800" },
+  time: { color: "#A29BAB", fontSize: 10 },
+  timeUnread: { color: "#6049C8", fontWeight: "700" },
+  previewRow: { flexDirection: "row", alignItems: "center", gap: 7 },
+  preview: { color: "#827B8E", fontSize: 12, lineHeight: 16, flex: 1 },
+  previewUnread: { color: "#332B47", fontWeight: "600" },
+  unreadBadge: {
+    minWidth: 19,
+    height: 19,
+    paddingHorizontal: 5,
+    borderRadius: 10,
+    backgroundColor: "#6049C8",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  unreadCount: { color: "#FFFFFF", fontSize: 9, fontWeight: "800" },
+  groupLabel: { color: "#A29BAB", fontSize: 9, lineHeight: 12 },
+  emptyState: { alignItems: "center", paddingHorizontal: 22, paddingVertical: 30, gap: 8 },
+  emptyTitle: { color: "#211C35", fontWeight: "700", fontSize: 14, textAlign: "center" },
+  emptyText: { color: "#827B8E", fontSize: 12, textAlign: "center", lineHeight: 18 },
+  statusState: { alignItems: "center", padding: 30, gap: 10 },
+  statusText: { color: "#827B8E", fontSize: 12 },
+  errorState: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "#EAE4EF",
+    padding: 18,
+    alignItems: "center",
+    gap: 9,
+  },
+  errorTitle: { color: "#211C35", fontSize: 14, fontWeight: "700", textAlign: "center" },
+  errorText: { color: "#827B8E", fontSize: 11, lineHeight: 17, textAlign: "center" },
+  retryButton: { backgroundColor: "#6049C8", borderRadius: 20, paddingHorizontal: 18, paddingVertical: 10, marginTop: 4 },
+  retryText: { color: "#FFFFFF", fontWeight: "700", fontSize: 12 },
+  worldLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    borderRadius: 16,
+    backgroundColor: "#F0EBF8",
+  },
+  worldLinkIcon: { width: 30, height: 30, alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: "#E4DCF3" },
+  worldLinkGlyph: { color: "#6049C8", fontSize: 16 },
+  worldLinkCopy: { flex: 1, gap: 2 },
+  worldLinkTitle: { color: "#211C35", fontSize: 12, fontWeight: "700" },
+  worldLinkSubtitle: { color: "#827B8E", fontSize: 10 },
+  worldLinkArrow: { color: "#6049C8", fontSize: 17, fontWeight: "700" },
+  footerNote: { color: "#A29BAB", fontSize: 9, textAlign: "center", lineHeight: 14 },
+  srOnly: { position: "absolute", width: 1, height: 1, opacity: 0 },
 });
